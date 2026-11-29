@@ -90,6 +90,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${playfair.variable} ${cormorant.variable} ${plusJakarta.variable} ${outfit.variable} ${cinzel.variable} ${marcellus.variable} ${italiana.variable} ${bricolage.variable} ${greatVibes.variable}`}
     >
       <head>
@@ -98,7 +99,10 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/images/perfumes/favicon-icon.png?v=soulmate-3" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
       </head>
-      <body className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col selection:bg-accent-subtle selection:text-foreground">
+      <body
+        suppressHydrationWarning
+        className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col selection:bg-accent-subtle selection:text-foreground"
+      >
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2.5 focus:bg-[#590B16] focus:text-[#FAF7EE] focus:text-xs focus:font-semibold focus:uppercase focus:tracking-widest focus:shadow-xl focus:outline-none"
