@@ -18,7 +18,7 @@ export const legacyProducts: Product[] = [
       base: ["Patchouli", "Woody Notes", "Musk"],
     },
     variants: [
-      { id: "var-01-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 28, sku: "SS-EF-50" },
+      { id: "var-01-50", size: "50ml", price: 3000, compareAtPrice: 4000, stock: 28, sku: "SS-EF-50" },
     ],
     images: ["/images/perfumes/Elite Fusion at Golden Hour.webp", "/images/perfumes/elite-fusion-luxury.jpg", "/images/perfumes/collection_elite_fusion.webp"],
     featured: true,
@@ -48,7 +48,7 @@ export const legacyProducts: Product[] = [
       base: ["Smoky Leather", "Musk", "Vetiver"],
     },
     variants: [
-      { id: "var-02-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 24, sku: "SS-CL-50" },
+      { id: "var-02-50", size: "50ml", price: 3000, compareAtPrice: 4000, stock: 24, sku: "SS-CL-50" },
     ],
     images: ["/images/perfumes/Crown Legacy_ Regal Golden Perfume Still Life.webp", "/images/perfumes/crown-legacy-luxury.jpg", "/images/perfumes/collection_crown_legacy.webp"],
     featured: true,
@@ -78,7 +78,7 @@ export const legacyProducts: Product[] = [
       base: ["Noble Oud", "Sandalwood", "Musk"],
     },
     variants: [
-      { id: "var-03-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 20, sku: "SS-SV-50" },
+      { id: "var-03-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 20, sku: "SS-SV-50" },
     ],
     images: [
       "/images/perfumes/Sultan’s Veil by Lanternlight.webp",
@@ -112,7 +112,7 @@ export const legacyProducts: Product[] = [
       base: ["Cedarwood", "Oakmoss", "Amber", "Musk"],
     },
     variants: [
-      { id: "var-04-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 32, sku: "SS-BH-50" },
+      { id: "var-04-50", size: "50ml", price: 3000, compareAtPrice: 4000, stock: 32, sku: "SS-BH-50" },
     ],
     images: ["/images/perfumes/blue-horizon-luxury.webp", "/images/perfumes/collection_blue_horizon.webp"],
     featured: true,
@@ -142,7 +142,7 @@ export const legacyProducts: Product[] = [
       base: ["Patchouli", "White Musk", "Vetiver", "Creamy Vanilla"],
     },
     variants: [
-      { id: "var-05-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 26, sku: "SS-VO-50" },
+      { id: "var-05-50", size: "50ml", price: 3000, compareAtPrice: 4000, stock: 26, sku: "SS-VO-50" },
     ],
     images: ["/images/perfumes/Velvet Orchid at Golden Hour.webp", "/images/perfumes/velvet-orchid-luxury.jpg", "/images/perfumes/collection_velvet_orchid.webp"],
     featured: true,
@@ -172,7 +172,7 @@ export const legacyProducts: Product[] = [
       base: ["Sandalwood", "Cedar", "Vetiver"],
     },
     variants: [
-      { id: "var-06-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 24, sku: "SS-SG-50" },
+      { id: "var-06-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 24, sku: "SS-SG-50" },
     ],
     images: ["/images/perfumes/Secret Garden Perfume in Bloom.webp", "/images/perfumes/Secret Garden in Sunlit Bloom.png", "/images/perfumes/Secret Garden Perfume at Golden Hour.webp", "/images/perfumes/secret-garden-still-life.webp"],
     featured: true,
@@ -202,7 +202,7 @@ export const legacyProducts: Product[] = [
       base: ["Madagascar Vanilla", "Cedarwood", "Oakmoss"],
     },
     variants: [
-      { id: "var-07-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 22, sku: "SS-EB-50" },
+      { id: "var-07-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 22, sku: "SS-EB-50" },
     ],
     images: ["/images/perfumes/Eternal Blaze Citrus Floral Fragrance.webp", "/images/perfumes/eternal-blaze-luxury.jpg", "/images/perfumes/collection_velvet_amber.jpg"],
     featured: true,
@@ -232,7 +232,7 @@ export const legacyProducts: Product[] = [
       base: ["Tonka Bean", "Amberwood", "Vetiver"],
     },
     variants: [
-      { id: "var-08-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 26, sku: "SS-VD-50" },
+      { id: "var-08-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 26, sku: "SS-VD-50" },
     ],
     images: ["/images/perfumes/vivid-desire-still-life.webp", "/images/perfumes/vivid-desire-luxury.webp", "/images/perfumes/vivid-desire.png"],
     featured: true,
@@ -262,7 +262,7 @@ export const legacyProducts: Product[] = [
       base: ["Creamy Sandalwood", "Sweet Vanilla", "Musk"],
     },
     variants: [
-      { id: "var-09-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 28, sku: "SS-SR-50" },
+      { id: "var-09-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 28, sku: "SS-SR-50" },
     ],
     images: ["/images/perfumes/suroor-still-life.webp", "/images/perfumes/Suroor Perfume in a Golden Zen Sanctuary.webp"],
     featured: true,
@@ -292,7 +292,7 @@ export const legacyProducts: Product[] = [
       base: ["Ambroxan", "Woody Notes", "Patchouli", "Sensual Musk"],
     },
     variants: [
-      { id: "var-10-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 22, sku: "SS-GM-50" },
+      { id: "var-10-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 22, sku: "SS-GM-50" },
     ],
     images: ["/images/perfumes/gentle-man-still-life.webp", "/images/perfumes/Sunlit Gentle Man Perfume Still Life.webp", "/images/perfumes/Golden Hour Gentle Man Perfume.webp"],
     featured: true,
@@ -321,7 +321,7 @@ export const legacyProducts: Product[] = [
       base: ["Ambroxan", "Cedar", "Labdanum"],
     },
     variants: [
-      { id: "var-11-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 35, sku: "SS-DK-50" },
+      { id: "var-11-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 35, sku: "SS-DK-50" },
     ],
     images: ["/images/perfumes/dusk-still-life.webp", "/images/perfumes/Soulmate Dusk in Golden Hour.webp", "/images/perfumes/dusk-luxury.jpg"],
     featured: true,
@@ -351,7 +351,7 @@ export const legacyProducts: Product[] = [
       base: ["Musk", "Woody Notes", "Oakmoss"],
     },
     variants: [
-      { id: "var-12-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 26, sku: "SS-WB-50" },
+      { id: "var-12-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 26, sku: "SS-WB-50" },
     ],
     images: ["/images/perfumes/Whispers Bloom Luxury Perfume Still Life.webp", "/images/perfumes/whispers-bloom-still-life.png"],
     featured: true,
@@ -381,7 +381,7 @@ export const legacyProducts: Product[] = [
       base: ["Chinese Black Tea", "Crisp Ambrox", "Guaiac Wood"],
     },
     variants: [
-      { id: "var-13-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 18, sku: "SS-NO-50" },
+      { id: "var-13-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 18, sku: "SS-NO-50" },
     ],
     images: ["/images/perfumes/noble-ocean-still-life.webp", "/images/perfumes/noble-ocean-luxury.webp", "/images/perfumes/Noble Ocean Perfume Still Life.webp"],
     featured: true,
@@ -410,7 +410,7 @@ export const legacyProducts: Product[] = [
       base: ["Earthy Moss", "Glowing Amber", "Sensual Musk"],
     },
     variants: [
-      { id: "var-14-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 25, sku: "SS-PL-50" },
+      { id: "var-14-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 25, sku: "SS-PL-50" },
     ],
     images: ["/images/perfumes/pulse-luxury.webp", "/images/perfumes/pulse-still-life.png", "/images/perfumes/cirtus-revrie.png"],
     featured: false,
@@ -440,7 +440,7 @@ export const legacyProducts: Product[] = [
       base: ["Creamy Sandalwood", "Cedarwood", "Earthy Vetiver"],
     },
     variants: [
-      { id: "var-15-50", size: "50ml", price: 3000, compareAtPrice: 3500, stock: 22, sku: "SS-IB-50" },
+      { id: "var-15-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 22, sku: "SS-IB-50" },
     ],
     images: ["/images/perfumes/Infinite Boss in Golden Stone Light.webp", "/images/perfumes/infinite-boss-still-life.png"],
     featured: true,
@@ -470,7 +470,7 @@ export const legacyProducts: Product[] = [
       base: ["Crystalline Amber", "Golden Musk", "Cedarwood"],
     },
     variants: [
-      { id: "var-col-01-50", size: "100ml", price: 3000, compareAtPrice: 3500, stock: 20, sku: "SS-COL-01" },
+      { id: "var-col-01-50", size: "100ml", price: 2400, compareAtPrice: 3200, stock: 20, sku: "SS-COL-01" },
     ],
     images: ["/images/perfumes/collection_crimson_bloom.jpg"],
     featured: false,
@@ -500,7 +500,7 @@ export const legacyProducts: Product[] = [
       base: ["Bourbon Vanilla", "Smoked Oud", "Patchouli"],
     },
     variants: [
-      { id: "var-col-02-50", size: "100ml", price: 3000, compareAtPrice: 3500, stock: 18, sku: "SS-COL-02" },
+      { id: "var-col-02-50", size: "100ml", price: 3000, compareAtPrice: 4000, stock: 18, sku: "SS-COL-02" },
     ],
     images: ["/images/perfumes/collection_midnight_rose.jpg"],
     featured: false,
@@ -530,7 +530,7 @@ export const legacyProducts: Product[] = [
       base: ["Siam Benzoin", "Aged Sandalwood", "Clean Musk"],
     },
     variants: [
-      { id: "var-col-03-50", size: "100ml", price: 3000, compareAtPrice: 3500, stock: 15, sku: "SS-COL-03" },
+      { id: "var-col-03-50", size: "100ml", price: 3000, compareAtPrice: 4000, stock: 15, sku: "SS-COL-03" },
     ],
     images: ["/images/perfumes/collection_velvet_amber.jpg"],
     featured: false,
@@ -560,7 +560,7 @@ export const legacyProducts: Product[] = [
       base: ["Dark Patchouli", "Cacao", "Amber Resin"],
     },
     variants: [
-      { id: "var-col-04-50", size: "100ml", price: 3000, compareAtPrice: 3500, stock: 22, sku: "SS-COL-04" },
+      { id: "var-col-04-50", size: "100ml", price: 3000, compareAtPrice: 4000, stock: 22, sku: "SS-COL-04" },
     ],
     images: ["/images/perfumes/collection_moonlit_orchid.jpg"],
     featured: false,
@@ -590,7 +590,7 @@ export const legacyProducts: Product[] = [
       base: ["Cambodian Oud", "Amber Resins", "Birch Tar"],
     },
     variants: [
-      { id: "var-col-05-50", size: "100ml", price: 3000, compareAtPrice: 3500, stock: 25, sku: "SS-COL-05" },
+      { id: "var-col-05-50", size: "100ml", price: 3000, compareAtPrice: 4000, stock: 25, sku: "SS-COL-05" },
     ],
     images: ["/images/perfumes/collection_noir_essence.jpg"],
     featured: false,

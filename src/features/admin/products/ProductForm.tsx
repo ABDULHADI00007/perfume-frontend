@@ -78,10 +78,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     return primary ? primary.url : initialProduct.images[0].url || "";
   });
   const [cardPrice, setCardPrice] = useState<number>(
-    initialProduct?.price ? Number(initialProduct.price) : 13500
+    initialProduct?.price ? Number(initialProduct.price) : 3000
   );
   const [cardComparePrice, setCardComparePrice] = useState<number | undefined>(
-    initialProduct?.compareAtPrice ? Number(initialProduct.compareAtPrice) : 15500
+    initialProduct?.compareAtPrice ? Number(initialProduct.compareAtPrice) : 4000
   );
   const [cardStock, setCardStock] = useState<number>(
     initialProduct?.variants?.[0]?.stock !== undefined
@@ -806,7 +806,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   <Input
                     type="number"
                     min="0"
-                    placeholder="13500"
+                    placeholder="3000"
                     value={cardPrice}
                     onChange={(e) => setCardPrice(Number(e.target.value) || 0)}
                     className="text-xs bg-white font-mono"
@@ -820,7 +820,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   <Input
                     type="number"
                     min="0"
-                    placeholder="15500"
+                    placeholder="4000"
                     value={cardComparePrice || ""}
                     onChange={(e) =>
                       setCardComparePrice(e.target.value ? Number(e.target.value) : undefined)

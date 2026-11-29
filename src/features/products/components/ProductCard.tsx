@@ -41,7 +41,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       ? selectedVariant.compareAtPrice
       : product.compareAtPrice && product.compareAtPrice > currentPrice
       ? product.compareAtPrice
-      : Math.round(currentPrice * 1.16);
+      : undefined;
   const originalPrice = comparePrice;
 
   const discountPercentage =

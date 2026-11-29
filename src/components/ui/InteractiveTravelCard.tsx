@@ -93,8 +93,7 @@ export const InteractiveTravelCard = React.forwardRef<
     ref
   ) => {
     const router = useRouter();
-    const finalOriginalPrice =
-      originalPrice !== undefined ? originalPrice : Math.round(price * 1.16);
+    const finalOriginalPrice = originalPrice;
     const calculatedDiscount =
       finalOriginalPrice && finalOriginalPrice > price
         ? Math.round(((finalOriginalPrice - price) / finalOriginalPrice) * 100)
