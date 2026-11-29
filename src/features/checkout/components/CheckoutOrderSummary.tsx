@@ -42,9 +42,7 @@ export function CheckoutOrderSummary({
   const shippingFee = isFreeShipping ? 0 : flatRateFee;
 
   const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
-  const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const calculatedTax = enableTax ? Math.round(taxableAmount * (taxRate / 100) * 100) / 100 : 0;
-  const finalTotal = Math.max(0, Math.round((subtotal - discountAmount + shippingFee + calculatedTax) * 100) / 100);
+  const finalTotal = Math.max(0, Math.round((subtotal - discountAmount + shippingFee) * 100) / 100);
 
   const totalItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -129,13 +127,6 @@ export function CheckoutOrderSummary({
               <span className="font-bold text-emerald-700">-{formatCurrency(discountAmount)}</span>
             </div>
           )}
-
-          <div className="flex items-center justify-between text-black/80">
-            <span>Estimated Tax</span>
-            <span className="text-black font-bold">
-              {enableTax && calculatedTax > 0 ? formatCurrency(calculatedTax) : "Rs. 0"}
-            </span>
-          </div>
         </div>
 
         {/* Estimated Total Divider & Row */}

@@ -98,11 +98,6 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
             <span>White-Glove Courier</span>
             <span className="text-emerald-700 font-semibold text-sm">Complimentary</span>
           </div>
-
-          <div className="flex items-center justify-between text-black/80">
-            <span>Estimated Tax</span>
-            <span className="text-black font-bold text-sm">Rs. 0</span>
-          </div>
         </div>
 
         {/* Estimated Total Divider & Row */}
@@ -119,7 +114,7 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
         <div className="bg-[#FAF4E8] rounded-xl p-4 flex items-start gap-3 border border-[#F5EAD4]">
           <Icons.Gift className="w-5 h-5 text-[#C5A880] flex-shrink-0 mt-0.5" />
           <p className="text-xs text-[#6B5A3E] font-sans leading-relaxed font-normal">
-            Complimentary 2ml discovery sample and signature presentation box included.
+            Complimentary 3ml discovery sample and signature presentation box included.
           </p>
         </div>
 
