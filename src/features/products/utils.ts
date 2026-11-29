@@ -66,7 +66,12 @@ export function normalizeProduct(raw: any): Product {
     id: String(v._id || v.id || v.sku || "v-std"),
     size: v.size || "50ml",
     price: typeof v.price === "number" ? v.price : Number(raw.price || 0),
-    compareAtPrice: v.compareAtPrice,
+    compareAtPrice:
+      typeof v.compareAtPrice === "number"
+        ? v.compareAtPrice
+        : typeof raw.compareAtPrice === "number"
+        ? raw.compareAtPrice
+        : undefined,
     stock: typeof v.stock === "number" ? v.stock : 10,
     sku: v.sku || raw.sku || "STD-50",
   }));
@@ -120,6 +125,11 @@ export function normalizeProduct(raw: any): Product {
     slug: raw.slug || "",
     shortDescription: raw.shortDescription || "",
     description: raw.description || raw.shortDescription || "",
+    price: typeof raw.price === "number" ? raw.price : variants[0]?.price,
+    compareAtPrice:
+      typeof raw.compareAtPrice === "number"
+        ? raw.compareAtPrice
+        : variants[0]?.compareAtPrice,
     concentration:
       raw.fragrance?.concentration || raw.concentration || "Extrait de Parfum",
     olfactoryFamily:

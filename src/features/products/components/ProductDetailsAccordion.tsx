@@ -63,7 +63,7 @@ export const ProductDetailsAccordion: React.FC<ProductDetailsAccordionProps> = (
       content: (
         <div className="space-y-3 text-xs sm:text-sm text-foreground-muted font-sans font-light leading-relaxed">
           <p>
-            All fragrance orders include complimentary white-glove delivery and a matching 2ml discovery vial.
+            All fragrance orders include complimentary white-glove delivery and a matching 3ml discovery vial.
           </p>
           <p>
             We invite you to experience the fragrance on skin via the included vial first. If unsatisfied, return the unopened full flacon within 30 days. Read our{" "}

@@ -35,11 +35,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       ? product.variants[0]
       : undefined;
 
-  const currentPrice = selectedVariant ? selectedVariant.price : 3000;
-  const originalPrice =
+  const currentPrice = selectedVariant ? selectedVariant.price : (product.price || 3000);
+  const comparePrice =
     selectedVariant?.compareAtPrice && selectedVariant.compareAtPrice > currentPrice
       ? selectedVariant.compareAtPrice
+      : product.compareAtPrice && product.compareAtPrice > currentPrice
+      ? product.compareAtPrice
       : Math.round(currentPrice * 1.16);
+  const originalPrice = comparePrice;
+
+  const discountPercentage =
+    originalPrice && originalPrice > currentPrice
+      ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+      : 0;
+
+  const discountBadge = discountPercentage > 0 ? `${discountPercentage}% off` : undefined;
   const rawImage = product.images?.[0];
   const primaryImage =
     typeof rawImage === "string"
@@ -96,7 +106,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         originalPrice={originalPrice}
         currency="Rs."
         badge={badgeText}
-        discountBadge="14% off"
+        discountBadge={discountBadge}
         href={`/perfumes/${product.slug}`}
         actionText="Add to cart"
         onActionClick={handleAddToCart}

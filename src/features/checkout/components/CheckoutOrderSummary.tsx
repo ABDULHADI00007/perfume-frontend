@@ -143,7 +143,7 @@ export function CheckoutOrderSummary({
         <div className="bg-[#FAF4E8] rounded-xl p-4 flex items-start gap-3 border border-[#F5EAD4]">
           <Icons.Gift className="w-5 h-5 text-[#C5A880] flex-shrink-0 mt-0.5" />
           <p className="text-xs text-[#6B5A3E] font-sans leading-relaxed font-normal">
-            Complimentary 2ml Extrait De Parfum sample & luxury presentation packaging included.
+            Complimentary 3ml Extrait De Parfum sample & luxury presentation packaging included.
           </p>
         </div>
 

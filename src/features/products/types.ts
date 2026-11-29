@@ -21,6 +21,8 @@ export interface Product extends Timestamps {
   slug: string;
   shortDescription: string;
   description: string;
+  price?: number;
+  compareAtPrice?: number;
   concentration: string; // e.g. "Extrait de Parfum", "Eau de Parfum"
   olfactoryFamily?: string; // e.g. "Woody Oriental", "Floral Amber"
   notes: FragranceNotes;

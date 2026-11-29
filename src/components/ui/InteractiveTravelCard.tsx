@@ -75,10 +75,10 @@ export const InteractiveTravelCard = React.forwardRef<
       ratingCount,
       imageUrl,
       price = 3000,
-      originalPrice = 3500,
+      originalPrice,
       currency = "Rs.",
       badge = "Best Seller",
-      discountBadge = "14% off",
+      discountBadge,
       stockBadge,
       actionText = "Add to cart",
       href,
@@ -93,6 +93,19 @@ export const InteractiveTravelCard = React.forwardRef<
     ref
   ) => {
     const router = useRouter();
+    const finalOriginalPrice =
+      originalPrice !== undefined ? originalPrice : Math.round(price * 1.16);
+    const calculatedDiscount =
+      finalOriginalPrice && finalOriginalPrice > price
+        ? Math.round(((finalOriginalPrice - price) / finalOriginalPrice) * 100)
+        : 0;
+    const resolvedDiscountBadge =
+      discountBadge !== undefined
+        ? discountBadge
+        : calculatedDiscount > 0
+        ? `${calculatedDiscount}% off`
+        : undefined;
+
     const [localLiked, setLocalLiked] = React.useState(false);
     const [isCardHovered, setIsCardHovered] = React.useState(false);
     const [isButtonHovered, setIsButtonHovered] = React.useState(false);
@@ -223,12 +236,16 @@ export const InteractiveTravelCard = React.forwardRef<
 
           {/* Card Content Container */}
           <div className="relative h-full flex flex-col justify-between p-1.5 min-[360px]:p-2 sm:p-4.5 pb-2 min-[360px]:pb-2.5 sm:pb-3 z-10 antialiased [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased] [-moz-osx-font-smoothing:grayscale]">
-            {/* Top Row: 14% off Badge on Left, Heart on Right */}
+            {/* Top Row: Discount Badge on Left, Heart on Right */}
             <div className="flex items-center justify-between w-full pt-0.5 px-0.5 sm:pt-0.5 sm:px-0.5">
-              {/* 14% off Badge on Left - Reverted to original dark background & compact size */}
-              <span className="px-1.5 min-[360px]:px-2 sm:px-2.5 py-[2px] sm:py-0.5 rounded-full text-[7.5px] min-[360px]:text-[8px] sm:text-[9.5px] font-semibold bg-[#2B2927]/85 backdrop-blur-md text-white shadow-xs tracking-wide shrink-0 whitespace-nowrap">
-                {discountBadge}
-              </span>
+              {/* Dynamic Discount Badge on Left */}
+              {resolvedDiscountBadge ? (
+                <span className="px-1.5 min-[360px]:px-2 sm:px-2.5 py-[2px] sm:py-0.5 rounded-full text-[7.5px] min-[360px]:text-[8px] sm:text-[9.5px] font-semibold bg-[#2B2927]/85 backdrop-blur-md text-white shadow-xs tracking-wide shrink-0 whitespace-nowrap">
+                  {resolvedDiscountBadge}
+                </span>
+              ) : (
+                <div />
+              )}
 
               {/* Floating Wishlist Heart with Sleek Black Circular Backdrop */}
               <motion.button
@@ -323,9 +340,11 @@ export const InteractiveTravelCard = React.forwardRef<
                   <span className="text-[9.5px] min-[360px]:text-[10px] min-[400px]:text-[11px] sm:text-[11.5px] md:text-[12.5px] lg:text-[15px] font-bold text-[#0A0A0A] font-sans leading-tight whitespace-nowrap">
                     {currency} {price.toLocaleString()}
                   </span>
-                  <span className="text-[6.5px] min-[360px]:text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] line-through text-[#6F655B] font-sans leading-tight sm:mt-0.5 whitespace-nowrap">
-                    {currency} {originalPrice.toLocaleString()}
-                  </span>
+                  {finalOriginalPrice && finalOriginalPrice > price && (
+                    <span className="text-[6.5px] min-[360px]:text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] line-through text-[#6F655B] font-sans leading-tight sm:mt-0.5 whitespace-nowrap">
+                      {currency} {finalOriginalPrice.toLocaleString()}
+                    </span>
+                  )}
                 </div>
               </div>
 

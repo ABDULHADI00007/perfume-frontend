@@ -33,11 +33,13 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
   const { hasItem, toggleItem } = useWishlist();
   const isWishlisted = hasItem(product.id) || hasItem(product.slug);
   const ratingCount = product.ratingCount || 91;
-  const unitPrice = selectedVariant ? selectedVariant.price : 13500;
+  const unitPrice = selectedVariant ? selectedVariant.price : (product.price || 13500);
   const currentPrice = unitPrice * quantity;
   const unitOriginalPrice =
     selectedVariant?.compareAtPrice && selectedVariant.compareAtPrice > unitPrice
       ? selectedVariant.compareAtPrice
+      : product.compareAtPrice && product.compareAtPrice > unitPrice
+      ? product.compareAtPrice
       : Math.round(unitPrice * 1.16);
   const originalPrice = unitOriginalPrice * quantity;
   const discountPct = Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
