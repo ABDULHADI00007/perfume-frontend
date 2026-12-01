@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import { Drawer } from "@/components/ui/drawer";
 import { Icons } from "@/components/ui/icons";
 import { storefrontNavigation } from "@/config/navigation";
@@ -46,11 +45,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
     >
       <div className="flex flex-col space-y-6 pt-1">
         {/* Modern 21st-Style Search Bar (Prominent & Spacious) */}
-        <motion.button
+        <button
           type="button"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
           onClick={() => {
             onClose();
             onOpenSearch();
@@ -66,23 +62,18 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           <span className="text-[11px] uppercase font-mono tracking-wider px-2.5 py-1 rounded-lg bg-stone-200/70 text-stone-700 font-semibold group-hover:bg-[#590B16] group-hover:text-white transition-colors">
             Search
           </span>
-        </motion.button>
+        </button>
 
         {/* Navigation Links: Home, Collection, Contact */}
         <nav aria-label="Mobile Storefront Navigation" className="flex flex-col divide-y divide-stone-100">
-          {storefrontNavigation.map((item, idx) => {
+          {storefrontNavigation.map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
                 : pathname?.startsWith(item.href);
 
             return (
-              <motion.div
-                key={item.href}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.22, delay: idx * 0.05 }}
-              >
+              <div key={item.href}>
                 <Link
                   href={item.href}
                   onClick={onClose}
@@ -105,7 +96,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                     }`}
                   />
                 </Link>
-              </motion.div>
+              </div>
             );
           })}
         </nav>
