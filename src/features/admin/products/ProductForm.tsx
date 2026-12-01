@@ -83,24 +83,24 @@ function NumberStepperInput({
           const parsed = Number(e.target.value);
           onChange(Number.isNaN(parsed) ? min : parsed);
         }}
-        className="text-xs bg-white font-mono pr-10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="text-xs bg-white font-mono pr-8 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      <div className="absolute right-2 bottom-[5px] flex flex-col bg-slate-100/90 border border-slate-200/80 rounded-lg overflow-hidden">
+      <div className="absolute right-2.5 bottom-[7px] flex flex-col items-center justify-center">
         <button
           type="button"
           aria-label={`Increase ${label}`}
           onClick={() => adjust(step)}
-          className="px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300 transition-colors cursor-pointer"
+          className="px-1 py-[1px] rounded-t text-slate-400 hover:text-slate-800 hover:bg-slate-100 active:bg-slate-200 transition-colors cursor-pointer"
         >
-          <ChevronUp className="w-3 h-3" />
+          <ChevronUp className="w-2.5 h-2.5 stroke-[2.5]" />
         </button>
         <button
           type="button"
           aria-label={`Decrease ${label}`}
           onClick={() => adjust(-step)}
-          className="px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300 border-t border-slate-200/80 transition-colors cursor-pointer"
+          className="px-1 py-[1px] rounded-b text-slate-400 hover:text-slate-800 hover:bg-slate-100 active:bg-slate-200 transition-colors cursor-pointer"
         >
-          <ChevronDown className="w-3 h-3" />
+          <ChevronDown className="w-2.5 h-2.5 stroke-[2.5]" />
         </button>
       </div>
     </div>
