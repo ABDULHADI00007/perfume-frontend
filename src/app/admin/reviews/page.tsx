@@ -13,6 +13,8 @@ import { TableActionButton, TableActionGroup } from "@/components/admin/TableAct
 import { AdminFilterBar } from "@/components/admin/AdminFilterBar";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { Icons } from "@/components/ui/icons";
 import { formatDate } from "@/lib/utils";
@@ -30,6 +32,7 @@ export default function AdminReviewsPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [moderatingId, setModeratingId] = useState<string | null>(null);
+  const [selectedReview, setSelectedReview] = useState<AdminReview | null>(null);
   const [reviewToDelete, setReviewToDelete] = useState<AdminReview | null>(null);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
@@ -143,12 +146,26 @@ export default function AdminReviewsPage() {
     {
       header: "Comment",
       cell: (row) => (
-        <div className="min-w-[220px] max-w-md">
-          {row.title && <p className="font-semibold text-xs text-foreground mb-0.5">{row.title}</p>}
-          <p className="text-xs text-foreground-muted leading-relaxed font-serif italic whitespace-normal break-words">
+        <button
+          type="button"
+          onClick={() => setSelectedReview(row)}
+          className="text-left max-w-xs sm:max-w-sm group cursor-pointer focus:outline-none"
+          title="Click to view full comment"
+        >
+          {row.title && (
+            <p className="font-semibold text-xs text-foreground mb-0.5 truncate group-hover:text-[#0C134F] transition-colors">
+              {row.title}
+            </p>
+          )}
+          <p className="text-xs text-foreground-muted line-clamp-2 leading-relaxed font-serif italic group-hover:text-slate-800 transition-colors">
             &ldquo;{row.comment}&rdquo;
           </p>
-        </div>
+          {row.comment && row.comment.length > 85 && (
+            <span className="inline-block mt-1 text-[10.5px] font-sans font-semibold text-[#0C134F] group-hover:underline">
+              View full comment →
+            </span>
+          )}
+        </button>
       ),
     },
     {
@@ -304,6 +321,102 @@ export default function AdminReviewsPage() {
             />
           )}
         </div>
+      )}
+
+      {/* Full Comment Preview Modal */}
+      {selectedReview && (
+        <Modal
+          isOpen={Boolean(selectedReview)}
+          onClose={() => setSelectedReview(null)}
+          title={selectedReview.title || "Customer Review"}
+          description={`Submitted for ${selectedReview.product?.name || "Fragrance"} on ${formatDate(selectedReview.createdAt)}`}
+          maxWidth="lg"
+        >
+          <div className="space-y-4 font-sans text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div>
+                <p className="font-semibold text-slate-900 text-sm">
+                  {selectedReview.customerName}
+                </p>
+                <p className="text-[11px] text-slate-500 font-mono">
+                  {selectedReview.customerEmail}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-0.5 text-[#590B16]">
+                  {[...Array(5)].map((_, i) => (
+                    <Icons.Star
+                      key={i}
+                      size={13}
+                      className={
+                        i < selectedReview.rating
+                          ? "fill-[#590B16] text-[#590B16]"
+                          : "text-slate-300"
+                      }
+                    />
+                  ))}
+                  <span className="ml-1.5 font-mono font-bold text-slate-700">
+                    {selectedReview.rating}/5
+                  </span>
+                </div>
+                <StatusBadge status={selectedReview.status} />
+              </div>
+            </div>
+
+            <div className="p-4 bg-[#FAF8F5] rounded-xl border border-stone-200/80 max-h-72 overflow-y-auto">
+              <p className="text-sm text-slate-800 leading-relaxed font-serif italic whitespace-pre-wrap break-words">
+                &ldquo;{selectedReview.comment}&rdquo;
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              {hasPermission("reviews.moderate") && selectedReview.status !== "approved" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                  disabled={moderatingId === selectedReview._id}
+                  onClick={async () => {
+                    const id = selectedReview._id;
+                    await handleModerate(id, "approved");
+                    setSelectedReview((prev) =>
+                      prev ? { ...prev, status: "approved" } : null
+                    );
+                  }}
+                >
+                  {moderatingId === selectedReview._id ? "Saving..." : "Approve"}
+                </Button>
+              )}
+              {hasPermission("reviews.moderate") && selectedReview.status !== "rejected" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="text-xs border-rose-200 text-rose-600 hover:bg-rose-50"
+                  disabled={moderatingId === selectedReview._id}
+                  onClick={async () => {
+                    const id = selectedReview._id;
+                    await handleModerate(id, "rejected");
+                    setSelectedReview((prev) =>
+                      prev ? { ...prev, status: "rejected" } : null
+                    );
+                  }}
+                >
+                  {moderatingId === selectedReview._id ? "Saving..." : "Reject"}
+                </Button>
+              )}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="text-xs"
+                onClick={() => setSelectedReview(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {/* Delete Confirmation Dialog */}
