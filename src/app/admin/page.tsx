@@ -12,16 +12,24 @@ import { TableActionButton, TableActionGroup } from "@/components/admin/TableAct
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Select } from "@/components/ui/select";
+import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icons } from "@/components/ui/icons";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function AdminDashboardPage() {
   const initialCachedStats = adminService.getCachedDashboard();
-  const initialCachedOrders = adminService.getCachedOrders({ limit: 6 });
+  const initialCachedOrders = adminService.getCachedOrders({ page: 1, limit: 10 });
 
   const [stats, setStats] = useState<DashboardOverviewStats | null>(initialCachedStats);
   const [recentOrders, setRecentOrders] = useState<AdminOrder[]>(initialCachedOrders?.orders || []);
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [ordersLimit, setOrdersLimit] = useState(10);
+  const [ordersTotalPages, setOrdersTotalPages] = useState(initialCachedOrders?.meta?.totalPages || 1);
+  const [ordersTotalCount, setOrdersTotalCount] = useState(
+    initialCachedOrders?.meta?.total || initialCachedOrders?.orders.length || 0
+  );
   const [pendingProofOrders, setPendingProofOrders] = useState<AdminOrder[]>([]);
   const [lowStockItems, setLowStockItems] = useState<AdminInventoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(!initialCachedStats);
@@ -34,18 +42,14 @@ export default function AdminDashboardPage() {
         if (!hasCache) setIsLoading(true);
         setError(null);
 
-        const [statsData, ordersRes, pendingProofsRes, lowStockRes] = await Promise.allSettled([
+        const [statsData, pendingProofsRes, lowStockRes] = await Promise.allSettled([
           adminService.getDashboardOverview(false),
-          adminService.getOrders({ limit: 6 }, false),
           adminService.getOrders({ paymentStatus: "pending_verification", limit: 5 }, false),
           adminService.getInventory({ lowStock: "true", limit: 6 }, false),
         ]);
 
         if (statsData.status === "fulfilled") {
           setStats(statsData.value);
-        }
-        if (ordersRes.status === "fulfilled") {
-          setRecentOrders(ordersRes.value.orders);
         }
         if (pendingProofsRes.status === "fulfilled") {
           setPendingProofOrders(pendingProofsRes.value.orders);
@@ -64,6 +68,28 @@ export default function AdminDashboardPage() {
 
     loadDashboardData();
   }, []);
+
+  useEffect(() => {
+    async function loadRecentOrders() {
+      try {
+        const res = await adminService.getOrders(
+          { page: ordersPage, limit: ordersLimit },
+          false
+        );
+        setRecentOrders(res.orders || []);
+        if (res.meta) {
+          setOrdersTotalPages(res.meta.totalPages || 1);
+          setOrdersTotalCount(res.meta.total ?? res.orders.length);
+        } else {
+          setOrdersTotalCount(res.orders?.length || 0);
+        }
+      } catch {
+        // Keep current orders if silent refresh fails
+      }
+    }
+
+    loadRecentOrders();
+  }, [ordersPage, ordersLimit]);
 
   const orderColumns: Column<AdminOrder>[] = [
     {
@@ -305,6 +331,47 @@ export default function AdminDashboardPage() {
           data={recentOrders}
           emptyMessage="No orders have been recorded yet."
         />
+
+        {ordersTotalCount > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+            <div className="flex items-center gap-3 text-xs text-slate-600 font-sans">
+              <span>
+                Showing{" "}
+                <strong className="text-[#0C134F]">
+                  {(ordersPage - 1) * ordersLimit + 1}–{Math.min(ordersPage * ordersLimit, ordersTotalCount)}
+                </strong>{" "}
+                of <strong className="text-[#0C134F]">{ordersTotalCount}</strong> orders
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500">Per page:</span>
+                <div className="w-24">
+                  <Select
+                    value={String(ordersLimit)}
+                    onChange={(e) => {
+                      setOrdersLimit(Number(e.target.value));
+                      setOrdersPage(1);
+                    }}
+                    options={[
+                      { label: "5", value: "5" },
+                      { label: "10", value: "10" },
+                      { label: "20", value: "20" },
+                      { label: "50", value: "50" },
+                    ]}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {ordersTotalPages > 1 && (
+              <Pagination
+                currentPage={ordersPage}
+                totalPages={ordersTotalPages}
+                onPageChange={(p) => setOrdersPage(p)}
+                variant="admin"
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {/* Low Stock Operational Alerts */}
