@@ -157,10 +157,10 @@ export default function AdminReviewsPage() {
               {row.title}
             </p>
           )}
-          <p className="text-xs text-foreground-muted line-clamp-2 leading-relaxed font-serif italic group-hover:text-slate-800 transition-colors">
+          <p className="text-xs text-foreground-muted line-clamp-1 leading-relaxed font-serif italic group-hover:text-slate-800 transition-colors">
             &ldquo;{row.comment}&rdquo;
           </p>
-          {row.comment && row.comment.length > 85 && (
+          {row.comment && row.comment.length > 45 && (
             <span className="inline-block mt-1 text-[10.5px] font-sans font-semibold text-[#0C134F] group-hover:underline">
               View full comment →
             </span>
