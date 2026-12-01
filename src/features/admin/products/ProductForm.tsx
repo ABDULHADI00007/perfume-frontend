@@ -28,6 +28,8 @@ import {
   X,
   Layers,
   Plus,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 
 export interface ProductFormProps {
@@ -40,6 +42,70 @@ const GENDER_OPTIONS = [
   { value: "Men", label: "Men" },
   { value: "Women", label: "Women" },
 ];
+
+interface NumberStepperInputProps {
+  label: string;
+  value: number;
+  onChange: (val: number) => void;
+  min: number;
+  max?: number;
+  step: number;
+  placeholder: string;
+}
+
+function NumberStepperInput({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  placeholder,
+}: NumberStepperInputProps) {
+  const adjust = (delta: number) => {
+    const decimals = step < 1 ? 1 : 0;
+    const raw = Number((value + delta).toFixed(decimals));
+    const clamped = Math.max(min, max !== undefined ? Math.min(max, raw) : raw);
+    onChange(clamped);
+  };
+
+  return (
+    <div className="relative">
+      <Input
+        label={label}
+        type="number"
+        step={step}
+        min={min}
+        max={max}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => {
+          const parsed = Number(e.target.value);
+          onChange(Number.isNaN(parsed) ? min : parsed);
+        }}
+        className="text-xs bg-white font-mono pr-10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+      <div className="absolute right-2 bottom-[5px] flex flex-col bg-slate-100/90 border border-slate-200/80 rounded-lg overflow-hidden">
+        <button
+          type="button"
+          aria-label={`Increase ${label}`}
+          onClick={() => adjust(step)}
+          className="px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300 transition-colors cursor-pointer"
+        >
+          <ChevronUp className="w-3 h-3" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Decrease ${label}`}
+          onClick={() => adjust(-step)}
+          className="px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300 border-t border-slate-200/80 transition-colors cursor-pointer"
+        >
+          <ChevronDown className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 interface VariantRow {
   size: string;
@@ -1217,26 +1283,23 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 options={GENDER_OPTIONS}
               />
 
-              <Input
+              <NumberStepperInput
                 label="Customer Rating (Stars ⭐)"
-                type="number"
-                step="0.1"
-                min="1"
-                max="5"
+                step={0.1}
+                min={1}
+                max={5}
                 placeholder="4.9"
                 value={rating}
-                onChange={(e) => setRating(Number(e.target.value) || 5)}
-                className="text-xs bg-white font-mono"
+                onChange={setRating}
               />
 
-              <Input
+              <NumberStepperInput
                 label="Total Reviews Count"
-                type="number"
-                min="0"
+                step={1}
+                min={0}
                 placeholder="128"
                 value={ratingCount}
-                onChange={(e) => setRatingCount(Number(e.target.value) || 0)}
-                className="text-xs bg-white font-mono"
+                onChange={setRatingCount}
               />
             </div>
 
