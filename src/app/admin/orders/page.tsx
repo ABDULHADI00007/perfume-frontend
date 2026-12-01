@@ -238,6 +238,7 @@ export default function AdminOrdersPage() {
             { label: "Confirmed", value: "confirmed" },
             { label: "Delivered", value: "delivered" },
             { label: "Completed", value: "completed" },
+            { label: "Returned", value: "returned" },
             { label: "Cancelled", value: "cancelled" },
           ]}
         />

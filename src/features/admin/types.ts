@@ -136,6 +136,7 @@ export interface AdminOrder {
     | "shipped"
     | "delivered"
     | "completed"
+    | "returned"
     | "cancelled"
     | "refunded"
     | "payment_rejected";

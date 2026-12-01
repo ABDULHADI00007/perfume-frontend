@@ -24,6 +24,7 @@ const UNIFIED_ORDER_STATUSES = [
   { label: "Confirmed (Verified / Packing)", value: "confirmed" },
   { label: "Delivered (Parcel Delivered)", value: "delivered" },
   { label: "Completed (Payment Received & Closed)", value: "completed" },
+  { label: "Returned (Parcel Returned)", value: "returned" },
   { label: "Cancelled", value: "cancelled" },
 ];
 
