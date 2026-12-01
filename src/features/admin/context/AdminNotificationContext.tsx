@@ -33,6 +33,7 @@ const AdminNotificationContext = createContext<AdminNotificationContextType | un
 );
 
 let sharedAudioCtx: AudioContext | null = null;
+let isAudioUnlocked = false;
 let pendingChimeOnUnlock = false;
 
 function getSharedAudioContext(): AudioContext | null {
@@ -81,18 +82,15 @@ function playChimeOnContext(ctx: AudioContext) {
  */
 export function playNotificationChime() {
   try {
+    // Do not create or resume AudioContext before a user gesture (avoids browser console warning)
+    if (!isAudioUnlocked) {
+      pendingChimeOnUnlock = true;
+      return;
+    }
     const ctx = getSharedAudioContext();
     if (!ctx) return;
     if (ctx.state === "suspended") {
-      ctx
-        .resume()
-        .then(() => {
-          pendingChimeOnUnlock = false;
-          playChimeOnContext(ctx);
-        })
-        .catch(() => {
-          pendingChimeOnUnlock = true;
-        });
+      pendingChimeOnUnlock = true;
       return;
     }
     pendingChimeOnUnlock = false;
@@ -330,8 +328,9 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    // Unlock Web Audio API on first user interaction so notification sounds always play
+    // Unlock Web Audio API strictly inside a user gesture to prevent Chrome autoplay warnings
     const unlockAudioAndPermissions = () => {
+      isAudioUnlocked = true;
       const ctx = getSharedAudioContext();
       if (ctx && ctx.state === "suspended") {
         ctx
@@ -348,7 +347,7 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
         playChimeOnContext(ctx);
       }
 
-      // Auto-request browser notification permission if not yet decided
+      // Auto-request browser notification permission on user gesture if not yet decided
       if (
         typeof window !== "undefined" &&
         "Notification" in window &&
@@ -358,7 +357,6 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
       }
     };
 
-    unlockAudioAndPermissions();
     window.addEventListener("pointerdown", unlockAudioAndPermissions, { passive: true });
     window.addEventListener("keydown", unlockAudioAndPermissions, { passive: true });
     window.addEventListener("touchstart", unlockAudioAndPermissions, { passive: true });
