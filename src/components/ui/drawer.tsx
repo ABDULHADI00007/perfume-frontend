@@ -14,13 +14,14 @@ export interface DrawerProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   position?: "right" | "left";
-  maxWidth?: "sm" | "md" | "lg";
+  maxWidth?: "sm" | "md" | "lg" | "full";
 }
 
 const maxWidthMap = {
   sm: "max-w-sm sm:max-w-[400px]",
   md: "max-w-md sm:max-w-lg",
   lg: "max-w-lg",
+  full: "max-w-none",
 };
 
 export const Drawer: React.FC<DrawerProps> = ({
@@ -81,7 +82,9 @@ export const Drawer: React.FC<DrawerProps> = ({
           <div
             className={cn(
               "fixed inset-y-0 max-w-full flex",
-              position === "left" ? "left-0 pr-4 sm:pr-10" : "right-0 pl-4 sm:pl-10"
+              position === "left"
+                ? maxWidth === "full" ? "left-0" : "left-0 pr-4 sm:pr-10"
+                : maxWidth === "full" ? "right-0" : "right-0 pl-4 sm:pl-10"
             )}
           >
             <motion.div

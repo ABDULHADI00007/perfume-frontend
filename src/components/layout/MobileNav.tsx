@@ -41,7 +41,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={headerNode}
-      maxWidth="sm"
+      maxWidth="full"
     >
       <div className="flex flex-col space-y-6 pt-1">
         {/* Modern 21st-Style Search Bar (Prominent & Spacious) */}
