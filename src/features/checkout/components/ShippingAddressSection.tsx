@@ -68,7 +68,7 @@ export function ShippingAddressSection({
         <Input
           id="checkout-address-1"
           label="Street Address *"
-          placeholder="e.g. House #12, Block H-3, Johar Town"
+          placeholder="Enter your street address"
           value={address.addressLine1}
           onChange={(e) => {
             onChange("addressLine1", e.target.value);
@@ -86,7 +86,7 @@ export function ShippingAddressSection({
         <Input
           id="checkout-address-2"
           label="Apartment, Suite, Unit (Optional)"
-          placeholder="e.g. Apt 4B, Gulberg Heights"
+          placeholder="Apartment, suite, or unit (optional)"
           value={address.addressLine2 || ""}
           onChange={(e) => onChange("addressLine2", e.target.value)}
           autoComplete="address-line2"
@@ -97,7 +97,7 @@ export function ShippingAddressSection({
           <Input
             id="checkout-city"
             label="City *"
-            placeholder="e.g. Lahore"
+            placeholder="Enter your city"
             value={address.city}
             onChange={(e) => {
               onChange("city", e.target.value);
@@ -114,7 +114,7 @@ export function ShippingAddressSection({
           <Input
             id="checkout-state"
             label="State / Province *"
-            placeholder="e.g. Punjab"
+            placeholder="Enter your province"
             value={address.state}
             onChange={(e) => {
               onChange("state", e.target.value);
@@ -131,7 +131,7 @@ export function ShippingAddressSection({
           <Input
             id="checkout-postal-code"
             label="Postal / ZIP Code *"
-            placeholder="e.g. 54000"
+            placeholder="Enter postal code"
             value={address.postalCode}
             onChange={(e) => {
               onChange("postalCode", e.target.value);

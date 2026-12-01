@@ -129,7 +129,7 @@ export function CustomerInfoSection({
           <Input
             id="checkout-first-name"
             label="First Name *"
-            placeholder="e.g. Ali"
+            placeholder="Enter your first name"
             value={customer.firstName}
             onChange={(e) => {
               onChange("firstName", e.target.value);
@@ -145,7 +145,7 @@ export function CustomerInfoSection({
           <Input
             id="checkout-last-name"
             label="Last Name *"
-            placeholder="e.g. Khan"
+            placeholder="Enter your last name"
             value={customer.lastName}
             onChange={(e) => {
               onChange("lastName", e.target.value);
@@ -169,7 +169,7 @@ export function CustomerInfoSection({
               type="email"
               label="Email Address *"
               leftIcon={<Icons.Mail className="w-4 h-4 text-[#94A3B8]" />}
-              placeholder="e.g. ali.khan@example.com"
+              placeholder="your@email.com"
               value={customer.email}
               onChange={handleEmailChange}
               onBlur={handleEmailBlur}
