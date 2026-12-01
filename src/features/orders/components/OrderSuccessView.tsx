@@ -218,12 +218,21 @@ export function OrderSuccessView() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] py-10 sm:py-16">
+    <div className="min-h-screen bg-[#FAF8F5] py-10 sm:py-16 print:min-h-0 print:bg-white print:py-2">
       <Container>
         <div className="max-w-3xl mx-auto space-y-8 print:space-y-4">
 
+          {/* Print-only Brand Header */}
+          <div className="hidden print:flex items-center justify-between border-b border-stone-200 pb-3">
+            <div>
+              <p className="font-serif text-xl font-bold text-stone-900 tracking-wide">Soulmate Scents</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Order Receipt</p>
+            </div>
+            <p className="text-[11px] text-stone-500 font-sans">soulmatescents@gmail.com</p>
+          </div>
+
           {/* Minimalist Hero Header */}
-          <header className="text-center space-y-3.5 print:text-left">
+          <header className="text-center space-y-3.5 print:space-y-1.5">
             <div className="w-14 h-14 rounded-full bg-[#590B16] text-[#FAF8F5] flex items-center justify-center mx-auto shadow-md ring-4 ring-[#C5A880]/30 print:hidden">
               <Icons.Check className="w-7 h-7" />
             </div>
@@ -290,10 +299,10 @@ export function OrderSuccessView() {
           </div>
 
           {/* Main Order Card */}
-          <div className="bg-white border border-stone-200/80 rounded-2xl shadow-xs overflow-hidden">
+          <div className="bg-white border border-stone-200/80 rounded-2xl shadow-xs overflow-hidden print:shadow-none print:border-stone-300">
 
             {/* Top Bar: Order Reference & Status */}
-            <div className="p-5 sm:p-6 bg-[#FAF7EE] border-b border-[#C5A880]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 print:p-4 bg-[#FAF7EE] border-b border-[#C5A880]/20 flex flex-col sm:flex-row print:flex-row sm:items-center print:items-center justify-between gap-4">
               <div>
                 <span className="text-[10px] uppercase tracking-wider text-stone-500 font-semibold block mb-1">
                   Order Number
@@ -306,7 +315,7 @@ export function OrderSuccessView() {
                     type="button"
                     onClick={handleCopyOrderNumber}
                     aria-label={`Copy order number: ${order.orderNumber}`}
-                    className="text-stone-500 hover:text-[#590B16] bg-white border border-stone-200 hover:border-[#590B16]/30 px-2.5 py-1 rounded-md text-[11px] font-sans font-medium transition-colors flex items-center gap-1.5"
+                    className="text-stone-500 hover:text-[#590B16] bg-white border border-stone-200 hover:border-[#590B16]/30 px-2.5 py-1 rounded-md text-[11px] font-sans font-medium transition-colors flex items-center gap-1.5 print:hidden"
                   >
                     {copiedOrderNumber ? (
                       <span className="text-[#590B16] font-semibold">Copied!</span>
@@ -342,7 +351,7 @@ export function OrderSuccessView() {
             </div>
 
             {/* Payment Method Details (COD or Bank Transfer) */}
-            <div className="p-5 sm:p-6 border-b border-stone-100">
+            <div className="p-5 sm:p-6 print:p-4 border-b border-stone-100">
               {isBankTransfer ? (
                 <div className="space-y-4">
                   <BankTransferDetails
@@ -362,7 +371,7 @@ export function OrderSuccessView() {
             </div>
 
             {/* Purchased Items List */}
-            <div className="p-5 sm:p-6 border-b border-stone-100">
+            <div className="p-5 sm:p-6 print:p-4 border-b border-stone-100">
               <h2 className="font-serif text-base sm:text-lg font-semibold text-stone-900 mb-4">
                 Items in Your Order ({order.items?.length || 0})
               </h2>
@@ -397,7 +406,7 @@ export function OrderSuccessView() {
             </div>
 
             {/* Delivery Address & Financial Breakdown */}
-            <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#FAF8F5]/50">
+            <div className="p-5 sm:p-6 print:p-4 grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-6 print:gap-4 bg-[#FAF8F5]/50">
 
               {/* Shipping Destination */}
               <div className="space-y-2">

@@ -20,7 +20,7 @@ export function FloatingWhatsAppButton() {
   return (
     <aside
       aria-label="WhatsApp live chat support"
-      className="fixed bottom-7 right-8 sm:bottom-10 sm:right-12 z-[9990] flex items-center group pointer-events-auto select-none"
+      className="fixed bottom-7 right-8 sm:bottom-10 sm:right-12 z-[9990] flex items-center group pointer-events-auto select-none print:hidden"
     >
       <a
         href={whatsappUrl}

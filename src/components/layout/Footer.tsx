@@ -9,7 +9,8 @@ export interface FooterProps extends Partial<StringTieFooterProps> {
 
 export const Footer: React.FC<FooterProps> = (props) => {
   return (
-    <StringTieFooter
+    <div className="print:hidden">
+      <StringTieFooter
       logo="/images/perfumes/soulmate_logo_transparent.webp"
       meta={[]}
       title="Thank"
@@ -53,6 +54,7 @@ export const Footer: React.FC<FooterProps> = (props) => {
       fontScript="'Great Vibes', 'Playfair Display', 'Snell Roundhand', cursive"
       {...props}
     />
+    </div>
   );
 };
 

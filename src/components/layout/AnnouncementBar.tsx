@@ -25,7 +25,7 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
   return (
     <aside
       aria-label="Announcement Marquee"
-      className={`w-full bg-[#3E060E] text-white py-2 sm:py-2.5 overflow-hidden z-40 border-b border-[#280409]/60 select-none ${className}`}
+      className={`w-full bg-[#3E060E] text-white py-2 sm:py-2.5 overflow-hidden z-40 border-b border-[#280409]/60 select-none print:hidden ${className}`}
     >
       <div className="relative w-full flex overflow-hidden">
         <motion.div
