@@ -13,6 +13,7 @@ import { TableActionButton, TableActionGroup } from "@/components/admin/TableAct
 import { AdminFilterBar } from "@/components/admin/AdminFilterBar";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Pagination } from "@/components/ui/pagination";
 import { Icons } from "@/components/ui/icons";
 import { formatDate } from "@/lib/utils";
 
@@ -26,6 +27,9 @@ export default function AdminReviewsPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [moderatingId, setModeratingId] = useState<string | null>(null);
   const [reviewToDelete, setReviewToDelete] = useState<AdminReview | null>(null);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
@@ -56,15 +60,19 @@ export default function AdminReviewsPage() {
 
   const handleModerate = async (reviewId: string, nextStatus: "approved" | "rejected") => {
     try {
-      setIsLoading(true);
+      setModeratingId(reviewId);
       setError(null);
       await adminService.moderateReview(reviewId, nextStatus);
+      setReviews((prev) =>
+        prev.map((r) => (r._id === reviewId ? { ...r, status: nextStatus } : r))
+      );
       setSuccessMessage(`Review marked as ${nextStatus}.`);
-      fetchReviews();
+      setTimeout(() => setSuccessMessage(null), 4000);
+      await fetchReviews(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : `Failed to ${nextStatus} review`);
     } finally {
-      setIsLoading(false);
+      setModeratingId(null);
     }
   };
 
@@ -163,17 +171,19 @@ export default function AdminReviewsPage() {
               {row.status !== "approved" && (
                 <TableActionButton
                   variant="success"
+                  disabled={moderatingId === row._id}
                   onClick={() => handleModerate(row._id, "approved")}
                 >
-                  Approve
+                  {moderatingId === row._id ? "Saving..." : "Approve"}
                 </TableActionButton>
               )}
               {row.status !== "rejected" && (
                 <TableActionButton
                   variant="ghost"
+                  disabled={moderatingId === row._id}
                   onClick={() => handleModerate(row._id, "rejected")}
                 >
-                  Reject
+                  {moderatingId === row._id ? "Saving..." : "Reject"}
                 </TableActionButton>
               )}
               <TableActionButton
@@ -217,19 +227,26 @@ export default function AdminReviewsPage() {
         onReset={() => {
           setSearch("");
           setStatusFilter("");
+          setPage(1);
         }}
       >
         <Input
           placeholder="Search by customer, product, or comment..."
           value={search}
           leftIcon={<Icons.Search size={15} className="text-[#64748B]" />}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           className="w-full text-xs"
         />
 
         <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           options={[
             { label: "All Review Statuses", value: "" },
             { label: "Pending Verification", value: "pending" },
@@ -241,10 +258,53 @@ export default function AdminReviewsPage() {
 
       <DataTable
         columns={columns}
-        data={filteredReviews}
+        data={filteredReviews.slice((page - 1) * limit, page * limit)}
         isLoading={isLoading}
         emptyMessage="No customer reviews found."
       />
+
+      {/* Pagination & Page Limit Bar */}
+      {filteredReviews.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+          <div className="flex items-center gap-3 text-xs text-slate-600 font-sans">
+            <span>
+              Showing{" "}
+              <strong className="text-[#0C134F]">
+                {(page - 1) * limit + 1}–{Math.min(page * limit, filteredReviews.length)}
+              </strong>{" "}
+              of <strong className="text-[#0C134F]">{filteredReviews.length}</strong> reviews
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Per page:</span>
+              <div className="w-24">
+                <Select
+                  value={String(limit)}
+                  onChange={(e) => {
+                    setLimit(Number(e.target.value));
+                    setPage(1);
+                  }}
+                  options={[
+                    { label: "5", value: "5" },
+                    { label: "10", value: "10" },
+                    { label: "20", value: "20" },
+                    { label: "50", value: "50" },
+                    { label: "100", value: "100" },
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
+
+          {Math.ceil(filteredReviews.length / limit) > 1 && (
+            <Pagination
+              currentPage={page}
+              totalPages={Math.ceil(filteredReviews.length / limit)}
+              onPageChange={(p) => setPage(p)}
+              variant="admin"
+            />
+          )}
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
