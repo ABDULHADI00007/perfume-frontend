@@ -390,7 +390,7 @@ export default function FAQPage() {
                   Email: soulmatescents@gmail.com
                 </div>
                 <div className="text-[11px] text-stone-500 pt-1">
-                  Monday – Sunday: 10:00 AM – 10:00 PM PKT
+                  Monday – Friday: 9:00 AM – 5:00 PM PKT
                 </div>
               </div>
             </aside>

@@ -296,7 +296,7 @@ export function ContactClient() {
                   >
                     +92 333 7615355
                   </a>
-                  <p className="text-[11px] text-stone-500 font-sans mt-0.5">Mon - Sat, 10:00 AM - 7:00 PM</p>
+                  <p className="text-[11px] text-stone-500 font-sans mt-0.5">Mon - Fri, 9:00 AM - 5:00 PM</p>
                 </div>
               </div>
 
