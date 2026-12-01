@@ -132,9 +132,9 @@ export default function AdminReviewsPage() {
     {
       header: "Comment",
       cell: (row) => (
-        <div className="max-w-xs sm:max-w-md">
+        <div className="min-w-[220px] max-w-md">
           {row.title && <p className="font-semibold text-xs text-foreground mb-0.5">{row.title}</p>}
-          <p className="text-xs text-foreground-muted line-clamp-2 leading-relaxed font-serif italic">
+          <p className="text-xs text-foreground-muted leading-relaxed font-serif italic whitespace-normal break-words">
             &ldquo;{row.comment}&rdquo;
           </p>
         </div>
