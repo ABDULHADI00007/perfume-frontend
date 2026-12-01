@@ -186,6 +186,7 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
   const isInitialLoadRef = useRef(true);
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   const alertTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isFetchingOrdersRef = useRef(false);
 
   const dismissAlert = useCallback(() => {
     setNewOrderAlert(null);
@@ -197,6 +198,8 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
 
   const fetchOrdersStatus = useCallback(async () => {
     if (!isAuthenticated || !hasPermission("orders.read")) return;
+    if (isFetchingOrdersRef.current) return;
+    isFetchingOrdersRef.current = true;
 
     try {
       // Helper to parse total items from backend pagination meta
@@ -321,7 +324,13 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
         });
       }
     } catch (err) {
-      console.warn("Could not check for new orders:", err);
+      const status = (err as { status?: number })?.status;
+      // Background polling shouldn't spam full stack traces on transient server/network hiccups
+      if (status !== 408 && status !== 0 && !(typeof status === "number" && status >= 500)) {
+        console.warn("Could not check for new orders:", err instanceof Error ? err.message : err);
+      }
+    } finally {
+      isFetchingOrdersRef.current = false;
     }
   }, [isAuthenticated, hasPermission]);
 
