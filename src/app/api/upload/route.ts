@@ -6,6 +6,74 @@ import { env } from "@/config/environment";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB ceiling
 const ALLOWED_ROLES = ["superadmin", "admin", "scent_specialist"];
+const UPLOADED_FILENAME_REGEX = /^\d{10,}_[0-9a-f]{16}\.(jpg|jpeg|png|webp)$/i;
+
+/**
+ * Verifies admin authentication & product-management role against the backend auth service.
+ * Returns null when authorized, or a NextResponse error when unauthorized.
+ */
+async function verifyAdminUploadAuth(request: NextRequest): Promise<NextResponse | null> {
+  const cookieToken =
+    request.cookies.get("admin_token")?.value ||
+    request.cookies.get("perfume_auth_token")?.value;
+  const authHeader = request.headers.get("authorization");
+  const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
+  const token = cookieToken || headerToken;
+
+  if (!token) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Authentication required: Anonymous uploads are prohibited.",
+      },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const authUrl = `${env.apiUrl}/auth/me`;
+    const authRes = await fetch(authUrl, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Cookie: `admin_token=${token}; perfume_auth_token=${token}`,
+      },
+      cache: "no-store",
+    });
+
+    if (!authRes.ok) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Authentication failed: Session is invalid or has expired.",
+        },
+        { status: 401 }
+      );
+    }
+
+    const authData = await authRes.json();
+    const user = authData?.data || authData?.user;
+
+    if (!user || !ALLOWED_ROLES.includes(user.role)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Permission denied: Account lacks required product management authorization.",
+        },
+        { status: 403 }
+      );
+    }
+
+    return null;
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Authentication gateway unreachable. Upload aborted.",
+      },
+      { status: 503 }
+    );
+  }
+}
 
 /**
  * Validates magic bytes/file signatures to strictly permit only authentic raster images.
@@ -53,65 +121,8 @@ function detectSafeImageSignature(buffer: Buffer): { ext: string; mime: string }
 export async function POST(request: NextRequest) {
   try {
     // 1. Mandatory Authentication & Authorization Check
-    const cookieToken =
-      request.cookies.get("admin_token")?.value ||
-      request.cookies.get("perfume_auth_token")?.value;
-    const authHeader = request.headers.get("authorization");
-    const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
-    const token = cookieToken || headerToken;
-
-    if (!token) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Authentication required: Anonymous uploads are prohibited.",
-        },
-        { status: 401 }
-      );
-    }
-
-    // Verify token with backend authoritative auth service
-    try {
-      const authUrl = `${env.apiUrl}/auth/me`;
-      const authRes = await fetch(authUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Cookie: `admin_token=${token}; perfume_auth_token=${token}`,
-        },
-        cache: "no-store",
-      });
-
-      if (!authRes.ok) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Authentication failed: Session is invalid or has expired.",
-          },
-          { status: 401 }
-        );
-      }
-
-      const authData = await authRes.json();
-      const user = authData?.data || authData?.user;
-
-      if (!user || !ALLOWED_ROLES.includes(user.role)) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Permission denied: Account lacks required product management authorization.",
-          },
-          { status: 403 }
-        );
-      }
-    } catch {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Authentication gateway unreachable. Upload aborted.",
-        },
-        { status: 503 }
-      );
-    }
+    const authError = await verifyAdminUploadAuth(request);
+    if (authError) return authError;
 
     // 2. Parse and Validate Form Payload
     const formData = await request.formData();
@@ -193,6 +204,41 @@ export async function POST(request: NextRequest) {
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal image upload error";
+    return NextResponse.json({ success: false, message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const authError = await verifyAdminUploadAuth(request);
+    if (authError) return authError;
+
+    const rawUrl = request.nextUrl.searchParams.get("url") || "";
+    const filename = path.basename(rawUrl.split("?")[0]);
+
+    // Only permit deleting files generated by POST /api/upload (preserves built-in catalog assets)
+    if (!filename || !UPLOADED_FILENAME_REGEX.test(filename)) {
+      return NextResponse.json({ success: true, deleted: null });
+    }
+
+    const uploadDir = path.resolve(process.cwd(), "public", "images", "perfumes");
+    const targetPath = path.resolve(uploadDir, filename);
+
+    if (!targetPath.startsWith(uploadDir + path.sep)) {
+      return NextResponse.json(
+        { success: false, message: "Security error: Path traversal detected." },
+        { status: 400 }
+      );
+    }
+
+    if (fs.existsSync(targetPath)) {
+      fs.unlinkSync(targetPath);
+      return NextResponse.json({ success: true, deleted: filename });
+    }
+
+    return NextResponse.json({ success: true, deleted: null });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal image delete error";
     return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

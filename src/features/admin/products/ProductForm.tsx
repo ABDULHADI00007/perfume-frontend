@@ -218,30 +218,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       if (uploadedUrls.length > 0) {
         const currentTarget = pickerTargetRef.current;
         if (currentTarget === "card") {
-          // Set collection card image
+          const prevCard = cardImage;
+          const nextDetail = detailImages.length === 0 ? [uploadedUrls[0]] : detailImages;
           setCardImage(uploadedUrls[0]);
-          // If detail images is empty, auto-add as first detail view as well
-          setDetailImages((prev) => {
-            if (prev.length === 0) {
-              return [uploadedUrls[0]];
-            }
-            return prev;
-          });
+          if (detailImages.length === 0) {
+            setDetailImages(nextDetail);
+          }
+          if (prevCard && prevCard !== uploadedUrls[0]) {
+            cleanupUnusedUploadedImage(prevCard, uploadedUrls[0], nextDetail);
+          }
         } else {
           // Setting a specific slot or multiple detail slots
           const slotIndex = Number(currentTarget);
-          setDetailImages((prev) => {
-            const next = [...prev];
-            if (uploadedUrls.length === 1) {
-              next[slotIndex] = uploadedUrls[0];
-            } else {
-              // Multiple images uploaded
-              for (let i = 0; i < uploadedUrls.length && slotIndex + i < 4; i++) {
-                next[slotIndex + i] = uploadedUrls[i];
-              }
+          const replacedUrls: string[] = [];
+          const nextDetail = [...detailImages];
+          if (uploadedUrls.length === 1) {
+            if (nextDetail[slotIndex]) replacedUrls.push(nextDetail[slotIndex]);
+            nextDetail[slotIndex] = uploadedUrls[0];
+          } else {
+            for (let i = 0; i < uploadedUrls.length && slotIndex + i < 4; i++) {
+              if (nextDetail[slotIndex + i]) replacedUrls.push(nextDetail[slotIndex + i]);
+              nextDetail[slotIndex + i] = uploadedUrls[i];
             }
-            return next.slice(0, 4);
-          });
+          }
+          const sliced = nextDetail.slice(0, 4);
+          setDetailImages(sliced);
+          replacedUrls.forEach((oldUrl) => cleanupUnusedUploadedImage(oldUrl, cardImage, sliced));
         }
       }
     } catch (err: unknown) {
@@ -258,20 +260,25 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const handleSelectFromFolder = (selected: { url: string }) => {
     const currentTarget = pickerTargetRef.current;
     if (currentTarget === "card") {
+      const prevCard = cardImage;
+      const nextDetail = detailImages.length === 0 ? [selected.url] : detailImages;
       setCardImage(selected.url);
-      setDetailImages((prev) => {
-        if (prev.length === 0) {
-          return [selected.url];
-        }
-        return prev;
-      });
+      if (detailImages.length === 0) {
+        setDetailImages(nextDetail);
+      }
+      if (prevCard && prevCard !== selected.url) {
+        cleanupUnusedUploadedImage(prevCard, selected.url, nextDetail);
+      }
     } else {
       const slotIndex = Number(currentTarget);
-      setDetailImages((prev) => {
-        const next = [...prev];
-        next[slotIndex] = selected.url;
-        return next.slice(0, 4);
-      });
+      const prevSlot = detailImages[slotIndex];
+      const next = [...detailImages];
+      next[slotIndex] = selected.url;
+      const sliced = next.slice(0, 4);
+      setDetailImages(sliced);
+      if (prevSlot && prevSlot !== selected.url) {
+        cleanupUnusedUploadedImage(prevSlot, cardImage, sliced);
+      }
     }
     setIsFolderModalOpen(false);
   };
@@ -289,12 +296,33 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     }
   };
 
+  const cleanupUnusedUploadedImage = (
+    removedUrl: string | undefined,
+    nextCardImage: string,
+    nextDetailImages: string[]
+  ) => {
+    if (!removedUrl) return;
+    const filename = removedUrl.split("?")[0].split("/").pop() || "";
+    if (!/^\d{10,}_[0-9a-f]{16}\.(jpg|jpeg|png|webp)$/i.test(filename)) return;
+    const stillUsed = nextCardImage === removedUrl || nextDetailImages.includes(removedUrl);
+    if (stillUsed) return;
+    fetch(`/api/upload?url=${encodeURIComponent(removedUrl)}`, {
+      method: "DELETE",
+      credentials: "include",
+    }).catch(() => {});
+  };
+
+  const handleRemoveCardImage = () => {
+    const removed = cardImage;
+    setCardImage("");
+    cleanupUnusedUploadedImage(removed, "", detailImages);
+  };
+
   const handleRemoveDetailImage = (index: number) => {
-    setDetailImages((prev) => {
-      const next = [...prev];
-      next.splice(index, 1);
-      return next.filter(Boolean);
-    });
+    const removed = detailImages[index];
+    const nextDetail = detailImages.filter((_, i) => i !== index).filter(Boolean);
+    setDetailImages(nextDetail);
+    cleanupUnusedUploadedImage(removed, cardImage, nextDetail);
   };
 
   const handleAddExtraVariant = (sizeToAdd = "100ml") => {
@@ -703,7 +731,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       </div>
                       <button
                         type="button"
-                        onClick={() => setCardImage("")}
+                        onClick={handleRemoveCardImage}
                         className="text-xs text-rose-300 hover:text-rose-100 underline mt-1 cursor-pointer"
                       >
                         Remove Picture
@@ -736,7 +764,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setCardImage("")}
+                      onClick={handleRemoveCardImage}
                       className="text-xs text-rose-500 font-semibold px-2 py-1 hover:underline"
                     >
                       Remove
