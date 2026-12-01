@@ -32,46 +32,71 @@ const AdminNotificationContext = createContext<AdminNotificationContextType | un
   undefined
 );
 
+let sharedAudioCtx: AudioContext | null = null;
+let pendingChimeOnUnlock = false;
+
+function getSharedAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const AudioContextClass =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new AudioContextClass();
+  }
+  return sharedAudioCtx;
+}
+
+function playChimeOnContext(ctx: AudioContext) {
+  const now = ctx.currentTime;
+
+  // Note 1: E5 (659.25 Hz)
+  const osc1 = ctx.createOscillator();
+  const gain1 = ctx.createGain();
+  osc1.type = "sine";
+  osc1.frequency.setValueAtTime(659.25, now);
+  gain1.gain.setValueAtTime(0.2, now);
+  gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+  osc1.connect(gain1);
+  gain1.connect(ctx.destination);
+  osc1.start(now);
+  osc1.stop(now + 0.35);
+
+  // Note 2: B5 (987.77 Hz)
+  const osc2 = ctx.createOscillator();
+  const gain2 = ctx.createGain();
+  osc2.type = "sine";
+  osc2.frequency.setValueAtTime(987.77, now + 0.12);
+  gain2.gain.setValueAtTime(0.25, now + 0.12);
+  gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+  osc2.connect(gain2);
+  gain2.connect(ctx.destination);
+  osc2.start(now + 0.12);
+  osc2.stop(now + 0.6);
+}
+
 /**
  * Play a luxury high-end chime using browser Web Audio API
- * No external mp3 or network asset required.
+ * Uses a persistent unlocked AudioContext so background polling always plays sound.
  */
 export function playNotificationChime() {
   try {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
+      ctx
+        .resume()
+        .then(() => {
+          pendingChimeOnUnlock = false;
+          playChimeOnContext(ctx);
+        })
+        .catch(() => {
+          pendingChimeOnUnlock = true;
+        });
+      return;
     }
-
-    const now = ctx.currentTime;
-
-    // Note 1: E5 (659.25 Hz)
-    const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(659.25, now);
-    gain1.gain.setValueAtTime(0.2, now);
-    gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    osc1.start(now);
-    osc1.stop(now + 0.35);
-
-    // Note 2: B5 (987.77 Hz)
-    const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(987.77, now + 0.12);
-    gain2.gain.setValueAtTime(0.25, now + 0.12);
-    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-    osc2.start(now + 0.12);
-    osc2.stop(now + 0.6);
+    pendingChimeOnUnlock = false;
+    playChimeOnContext(ctx);
   } catch {
     // Autoplay restrictions or unsupported environment
   }
@@ -199,11 +224,13 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
       if (isInitialLoadRef.current) {
         // First load: record existing order IDs and seed readOrderIds if first visit so count is 0 by default
         const saved = getSavedReadIds();
+        let activeReadSet = saved;
         if (saved.size === 0 && incomingOrders.length > 0) {
           const seeded = new Set<string>();
           incomingOrders.forEach((o) => {
             if (o._id) seeded.add(o._id);
           });
+          activeReadSet = seeded;
           setReadOrderIds(seeded);
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(seeded)));
@@ -213,6 +240,19 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
           if (o._id) knownOrderIdsRef.current.add(o._id);
         });
         isInitialLoadRef.current = false;
+
+        // If there are unread orders when admin logs in, chime & show alert
+        const latestUnread = incomingOrders.find(
+          (o) => o._id && !activeReadSet.has(o._id)
+        );
+        if (latestUnread) {
+          playNotificationChime();
+          setNewOrderAlert(latestUnread);
+          if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
+          alertTimeoutRef.current = setTimeout(() => {
+            setNewOrderAlert(null);
+          }, 8000);
+        }
       } else {
         // Subsequent polls: check if any new order arrived
         const newlyDiscovered = incomingOrders.find(
@@ -290,6 +330,39 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    // Unlock Web Audio API on first user interaction so notification sounds always play
+    const unlockAudioAndPermissions = () => {
+      const ctx = getSharedAudioContext();
+      if (ctx && ctx.state === "suspended") {
+        ctx
+          .resume()
+          .then(() => {
+            if (pendingChimeOnUnlock) {
+              pendingChimeOnUnlock = false;
+              playChimeOnContext(ctx);
+            }
+          })
+          .catch(() => {});
+      } else if (ctx && pendingChimeOnUnlock) {
+        pendingChimeOnUnlock = false;
+        playChimeOnContext(ctx);
+      }
+
+      // Auto-request browser notification permission if not yet decided
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "default"
+      ) {
+        requestPushPermission();
+      }
+    };
+
+    unlockAudioAndPermissions();
+    window.addEventListener("pointerdown", unlockAudioAndPermissions, { passive: true });
+    window.addEventListener("keydown", unlockAudioAndPermissions, { passive: true });
+    window.addEventListener("touchstart", unlockAudioAndPermissions, { passive: true });
+
     // Delay initial notification fetch by 2 seconds to prioritize primary dashboard render
     const initialTimer = setTimeout(() => {
       fetchOrdersStatus();
@@ -301,10 +374,13 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
     }, 25000);
 
     return () => {
+      window.removeEventListener("pointerdown", unlockAudioAndPermissions);
+      window.removeEventListener("keydown", unlockAudioAndPermissions);
+      window.removeEventListener("touchstart", unlockAudioAndPermissions);
       clearTimeout(initialTimer);
       clearInterval(interval);
     };
-  }, [isAuthenticated, fetchOrdersStatus]);
+  }, [isAuthenticated, fetchOrdersStatus, requestPushPermission]);
 
   return (
     <AdminNotificationContext.Provider

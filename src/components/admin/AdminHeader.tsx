@@ -200,6 +200,12 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                           bg: "bg-emerald-50 text-emerald-800 border-emerald-200",
                           dot: "bg-emerald-500",
                         };
+                      case "returned":
+                        return {
+                          label: "Returned",
+                          bg: "bg-red-50 text-red-700 border-red-200",
+                          dot: "bg-red-600",
+                        };
                       case "cancelled":
                         return {
                           label: "Cancelled",
