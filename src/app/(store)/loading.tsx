@@ -14,7 +14,7 @@ export default function StorefrontLoading() {
             alt="Soulmate Scents"
             width={200}
             height={52}
-            priority
+            loading="eager"
             className="h-12 sm:h-14 w-auto object-contain relative drop-shadow-xs"
           />
         </div>
