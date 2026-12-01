@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Icons } from "@/components/ui/icons";
 import { BankTransferSettings } from "@/features/orders/types";
+import { siteConfig } from "@/config/site";
 
 interface BankTransferDetailsProps {
   settings?: BankTransferSettings | null;
@@ -143,6 +144,34 @@ export const BankTransferDetails: React.FC<BankTransferDetailsProps> = ({
             </div>
           </div>
         )}
+      </div>
+
+      <div className="p-3.5 bg-white rounded-lg border border-stone-200 text-xs font-sans text-stone-700 leading-relaxed space-y-2">
+        <p>
+          Please email or WhatsApp us your order number and slip/receipt to ensure that your order is confirmed.
+        </p>
+        <div className="font-medium text-stone-900 space-y-0.5">
+          <p>
+            For email:{" "}
+            <a
+              href={`mailto:${siteConfig.contact.email}`}
+              className="text-[#590B16] hover:underline"
+            >
+              {siteConfig.contact.email}
+            </a>
+          </p>
+          <p>
+            For WhatsApp:{" "}
+            <a
+              href="https://wa.me/923337615355"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#590B16] hover:underline"
+            >
+              0333-7615355
+            </a>
+          </p>
+        </div>
       </div>
 
       <div aria-live="polite" className="sr-only">

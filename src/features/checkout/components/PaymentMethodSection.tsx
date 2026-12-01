@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PaymentMethod, BankTransferSettings } from "../types";
+import { siteConfig } from "@/config/site";
 import { Icons } from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -197,12 +198,42 @@ export function PaymentMethodSection({
                   </div>
                 </div>
 
-                <div className="mt-3.5 p-3.5 bg-white rounded-lg border border-[#EFECE6] text-black/80 text-[11px] leading-relaxed">
-                  <span className="font-bold text-black block mb-0.5">
-                    Transfer Instructions:
-                  </span>
-                  {bankSettings?.instructions ||
-                    "Please transfer the exact order amount and specify your Order Reference Number in the transaction note. Your order will be confirmed immediately."}
+                <div className="mt-3.5 p-3.5 bg-white rounded-lg border border-[#EFECE6] text-black/80 text-[11px] leading-relaxed space-y-2.5">
+                  <div>
+                    <span className="font-bold text-black block mb-0.5">
+                      Transfer Instructions:
+                    </span>
+                    {bankSettings?.instructions ||
+                      "Please transfer the exact order amount and specify your Order Reference Number in the transaction note. Your order will be confirmed immediately."}
+                  </div>
+
+                  <div className="pt-2.5 border-t border-[#EFECE6] space-y-2">
+                    <p>
+                      Please email or WhatsApp us your order number and slip/receipt to ensure that your order is confirmed.
+                    </p>
+                    <div className="font-medium text-black space-y-0.5">
+                      <p>
+                        For email:{" "}
+                        <a
+                          href={`mailto:${siteConfig.contact.email}`}
+                          className="text-[#590B16] hover:underline"
+                        >
+                          {siteConfig.contact.email}
+                        </a>
+                      </p>
+                      <p>
+                        For WhatsApp:{" "}
+                        <a
+                          href="https://wa.me/923337615355"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#590B16] hover:underline"
+                        >
+                          0333-7615355
+                        </a>
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
