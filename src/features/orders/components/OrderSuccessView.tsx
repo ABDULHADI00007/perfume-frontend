@@ -168,7 +168,7 @@ export function OrderSuccessView() {
               Order Confirmation
             </h1>
             <p className="text-xs sm:text-sm text-stone-500 font-sans mb-8 leading-relaxed">
-              {error || "No valid order reference was found. Please check your confirmation email."}
+              {error || "No valid order reference was found. Please check your WhatsApp confirmation message."}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/perfumes" className="w-full sm:w-auto">
@@ -237,10 +237,15 @@ export function OrderSuccessView() {
             </h1>
 
             <p className="text-xs sm:text-sm text-stone-600 font-sans max-w-lg mx-auto leading-relaxed">
-              We have received your order with <strong className="text-stone-900 font-medium">Soulmate Scents</strong>. A confirmation email has been sent to{" "}
-              <span className="font-medium text-stone-900 underline underline-offset-2">
-                {order.customerSnapshot?.email}
-              </span>.
+              We have received your order with <strong className="text-stone-900 font-medium">Soulmate Scents</strong>. A confirmation message has been sent via WhatsApp
+              {order.customerSnapshot?.phone || order.shippingAddress?.phone ? (
+                <>
+                  {" "}to{" "}
+                  <span className="font-medium text-stone-900 underline underline-offset-2">
+                    {order.customerSnapshot?.phone || order.shippingAddress?.phone}
+                  </span>
+                </>
+              ) : null}.
             </p>
           </header>
 
@@ -256,28 +261,26 @@ export function OrderSuccessView() {
                     order.orderStatus === "delivered"
                       ? "calc(100% - 3rem)"
                       : order.orderStatus === "shipped"
-                      ? "calc(66% - 2rem)"
-                      : ["confirmed", "processing"].includes(order.orderStatus)
-                      ? "calc(33% - 1rem)"
-                      : "0%",
+                        ? "calc(66% - 2rem)"
+                        : ["confirmed", "processing"].includes(order.orderStatus)
+                          ? "calc(33% - 1rem)"
+                          : "0%",
                 }}
               />
 
               {steps.map((step) => (
                 <div key={step.id} className="relative z-10 flex flex-col items-center text-center">
                   <div
-                    className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-sans text-xs font-semibold transition-all ${
-                      step.isDone
+                    className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-sans text-xs font-semibold transition-all ${step.isDone
                         ? "bg-[#590B16] text-white shadow-xs"
                         : "bg-white border-2 border-stone-300 text-stone-400"
-                    }`}
+                      }`}
                   >
                     {step.isDone ? <Icons.Check className="w-4 h-4 sm:w-5 sm:h-5" /> : step.id}
                   </div>
                   <span
-                    className={`mt-2 text-[11px] sm:text-xs font-sans tracking-wide ${
-                      step.isDone || step.isCurrent ? "font-semibold text-stone-900" : "text-stone-400"
-                    }`}
+                    className={`mt-2 text-[11px] sm:text-xs font-sans tracking-wide ${step.isDone || step.isCurrent ? "font-semibold text-stone-900" : "text-stone-400"
+                      }`}
                   >
                     {step.label}
                   </span>
@@ -288,7 +291,7 @@ export function OrderSuccessView() {
 
           {/* Main Order Card */}
           <div className="bg-white border border-stone-200/80 rounded-2xl shadow-xs overflow-hidden">
-            
+
             {/* Top Bar: Order Reference & Status */}
             <div className="p-5 sm:p-6 bg-[#FAF7EE] border-b border-[#C5A880]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -395,7 +398,7 @@ export function OrderSuccessView() {
 
             {/* Delivery Address & Financial Breakdown */}
             <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#FAF8F5]/50">
-              
+
               {/* Shipping Destination */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-stone-900 font-serif font-semibold text-sm">
@@ -472,7 +475,7 @@ export function OrderSuccessView() {
                   href="mailto:concierge@soulmatescents.com"
                   className="font-medium text-[#590B16] hover:underline"
                 >
-                  concierge@soulmatescents.com
+                  soulmatescents@gmail.com
                 </a>
               </p>
             </div>
