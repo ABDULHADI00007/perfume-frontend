@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function Preloader() {
-  const [phase, setPhase] = useState<"writing" | "flying" | "done">("writing");
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin");
+  const [phase, setPhase] = useState<"writing" | "flying" | "done">(
+    isAdminRoute ? "done" : "writing"
+  );
   const [flyOffsets, setFlyOffsets] = useState<{
     deltaX: number;
     deltaY: number;
@@ -16,6 +21,12 @@ export function Preloader() {
   });
 
   useEffect(() => {
+    if (isAdminRoute) {
+      setPhase("done");
+      document.body.style.overflow = "";
+      return;
+    }
+
     // Lock scroll during intro
     document.body.style.overflow = "hidden";
 
@@ -62,23 +73,23 @@ export function Preloader() {
     calculateFlyOffsets();
     window.addEventListener("resize", calculateFlyOffsets);
 
-    // Timeline:
-    // 0.0s - 1.40s: Strictly in the absolute center, handwriting reveal
-    // 1.40s: Smooth, gentle luxury flight & scale-down to navbar logo (duration: 1.20s)
-    // 2.70s: Landed and completed, preloader unmounts
+    // Fast luxury timeline:
+    // 0.00s - 0.55s: Centered calligraphy reveal
+    // 0.55s: Smooth flight & scale-down to navbar logo (duration: 0.55s)
+    // 1.15s: Completed, preloader unmounts
     const flyTimer = setTimeout(() => {
       calculateFlyOffsets();
       setPhase("flying");
       if (typeof window !== "undefined") {
-        (window as any).__HERO_AWAKENED__ = true;
+        (window as unknown as Record<string, unknown>).__HERO_AWAKENED__ = true;
         window.dispatchEvent(new CustomEvent("hero:awaken"));
       }
-    }, 1400);
+    }, 550);
 
     const doneTimer = setTimeout(() => {
       setPhase("done");
       document.body.style.overflow = "";
-    }, 2700);
+    }, 1150);
 
     return () => {
       window.removeEventListener("resize", calculateFlyOffsets);
@@ -86,9 +97,9 @@ export function Preloader() {
       clearTimeout(doneTimer);
       document.body.style.overflow = "";
     };
-  }, []);
+  }, [isAdminRoute]);
 
-  if (phase === "done") {
+  if (isAdminRoute || phase === "done") {
     return null;
   }
 
@@ -102,9 +113,9 @@ export function Preloader() {
           initial={{ opacity: 1 }}
           animate={{ opacity: isFlying ? 0 : 1 }}
           transition={{
-            duration: 1.0,
+            duration: 0.5,
             ease: [0.22, 1, 0.36, 1],
-            delay: isFlying ? 0.1 : 0,
+            delay: isFlying ? 0.05 : 0,
           }}
           className="absolute inset-0 bg-white pointer-events-auto"
         >
@@ -131,11 +142,11 @@ export function Preloader() {
                 }
           }
           transition={{
-            duration: 1.2,
+            duration: 0.55,
             ease: [0.22, 1, 0.36, 1],
             opacity: {
-              duration: 1.2,
-              times: [0, 0.8, 0.94, 1],
+              duration: 0.55,
+              times: [0, 0.78, 0.92, 1],
               ease: "linear",
             },
           }}
@@ -152,9 +163,9 @@ export function Preloader() {
               initial={{ clipPath: "inset(0% 100% 0% 0%)", opacity: 0.9 }}
               animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
               transition={{
-                duration: 1.15,
+                duration: 0.52,
                 ease: [0.22, 1, 0.36, 1],
-                delay: 0.05,
+                delay: 0.02,
               }}
               className="relative w-full h-full bg-transparent flex items-center justify-center"
             >
@@ -165,7 +176,8 @@ export function Preloader() {
                 width={832}
                 height={345}
                 className="w-full h-full object-contain object-center select-none pointer-events-none"
-                loading="lazy"
+                loading="eager"
+                decoding="sync"
                 draggable={false}
               />
             </motion.div>
