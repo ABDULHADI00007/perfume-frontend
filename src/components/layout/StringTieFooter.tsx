@@ -549,8 +549,10 @@ const CSS =
   ".stt-content{grid-template-columns:1fr;align-items:start;gap:28px;padding:16px 20px 32px}" +
   ".stt-regards{align-items:flex-start;padding-right:0}" +
   ".stt-regards-t{margin-right:0}" +
-  ".stt-letter{--tuck:20px;padding:36px 18px calc(var(--tuck) + 18px);justify-content:flex-start;gap:10px;transform:translate(-50%,calc(var(--r) * 3.1 + 8px))}" +
-  ".stt.is-open .stt-letter{transform:translate(-50%,clamp(16px,4cqw,26px))}" +
+  ".stt-body{transition:margin-top .85s " + EASE + "}" +
+  ".stt.is-open .stt-body{margin-top:72px}" +
+  ".stt-letter{--tuck:20px;padding:24px 18px calc(var(--tuck) + 14px);justify-content:flex-start;gap:10px;transform:translate(-50%,calc(var(--r) * 3.1 + 8px))}" +
+  ".stt.is-open .stt-letter{transform:translate(-50%,10px)}" +
   ".stt-letter>.stt-stamp{width:60px;right:12px;top:12px;opacity:.3}" +
   ".stt-note-k{font-size:10px;transform:none !important;letter-spacing:.12em;margin-top:4px}" +
   ".stt-note-t{font-size:13px;line-height:1.34;transform:none !important;padding-right:20px;max-width:100%}" +
@@ -562,8 +564,10 @@ const CSS =
   ".stt-content{grid-template-columns:1fr;align-items:start;gap:28px;padding:16px 20px 32px}" +
   ".stt-regards{align-items:flex-start;padding-right:0}" +
   ".stt-regards-t{margin-right:0}" +
-  ".stt-letter{--tuck:20px;padding:36px 18px calc(var(--tuck) + 18px);justify-content:flex-start;gap:10px;transform:translate(-50%,calc(var(--r) * 3.1 + 8px))}" +
-  ".stt.is-open .stt-letter{transform:translate(-50%,clamp(16px,4cqw,26px))}" +
+  ".stt-body{transition:margin-top .85s " + EASE + "}" +
+  ".stt.is-open .stt-body{margin-top:72px}" +
+  ".stt-letter{--tuck:20px;padding:24px 18px calc(var(--tuck) + 14px);justify-content:flex-start;gap:10px;transform:translate(-50%,calc(var(--r) * 3.1 + 8px))}" +
+  ".stt.is-open .stt-letter{transform:translate(-50%,10px)}" +
   ".stt-letter>.stt-stamp{width:60px;right:12px;top:12px;opacity:.3}" +
   ".stt-note-k{font-size:10px;transform:none !important;letter-spacing:.12em;margin-top:4px}" +
   ".stt-note-t{font-size:13px;line-height:1.34;transform:none !important;padding-right:20px;max-width:100%}" +
