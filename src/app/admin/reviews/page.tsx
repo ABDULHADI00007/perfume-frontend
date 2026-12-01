@@ -18,8 +18,9 @@ import { formatDate } from "@/lib/utils";
 
 export default function AdminReviewsPage() {
   const { hasPermission } = useAdminAuth();
-  const [reviews, setReviews] = useState<AdminReview[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const initialCached = adminService.getCachedReviews();
+  const [reviews, setReviews] = useState<AdminReview[]>(initialCached || []);
+  const [isLoading, setIsLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -28,14 +29,16 @@ export default function AdminReviewsPage() {
   const [reviewToDelete, setReviewToDelete] = useState<AdminReview | null>(null);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
-  const fetchReviews = useCallback(async () => {
+  const fetchReviews = useCallback(async (isSilent = false) => {
     try {
-      setIsLoading(true);
+      if (!isSilent) setIsLoading(true);
       setError(null);
-      const data = await adminService.getAdminReviews();
+      const data = await adminService.getAdminReviews(true);
       setReviews(data);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load reviews");
+      if (!isSilent) {
+        setError(err instanceof Error ? err.message : "Failed to load reviews");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +46,7 @@ export default function AdminReviewsPage() {
 
   useEffect(() => {
     if (hasPermission("reviews.read")) {
-      fetchReviews();
+      fetchReviews(Boolean(adminService.getCachedReviews()));
     }
   }, [fetchReviews, hasPermission]);
 
