@@ -63,37 +63,57 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [formError, setFormError] = useState("");
 
-  // Load persisted reviews from localStorage on client mount
+  // Fetch approved reviews from backend API on mount
   useEffect(() => {
+    let isCancelled = false;
+
     try {
-      const storageKey = `ss_reviews_${productId}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const legacyDummyNames = [
-            "Mohammad Ali",
-            "Sara Ahmed",
-            "Zainab Malik",
-            "Usman Tariq",
-            "Dr. Bilal Shah",
-          ];
-          const legacyDummyIds = ["rev-1", "rev-2", "rev-3", "rev-4", "rev-5"];
-          const cleanReviews = parsed.filter(
-            (r: CustomerReviewItem) =>
-              r &&
-              !legacyDummyIds.includes(r.id) &&
-              !legacyDummyNames.includes(r.name)
-          );
-          setReviews(cleanReviews);
-          if (cleanReviews.length !== parsed.length) {
-            localStorage.setItem(storageKey, JSON.stringify(cleanReviews));
-          }
-        }
-      }
+      localStorage.removeItem(`ss_reviews_${productId}`);
     } catch {
-      // Ignore localStorage errors
+      // Ignore storage errors
     }
+
+    async function loadApprovedReviews() {
+      if (!productId) return;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const res: any = await reviewService.getReviewsByProduct(productId);
+        const rawList = Array.isArray(res?.data?.reviews)
+          ? res.data.reviews
+          : Array.isArray(res?.data)
+          ? res.data
+          : [];
+
+        if (!isCancelled) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const mapped: CustomerReviewItem[] = rawList.map((r: any) => ({
+            id: String(r._id || r.id),
+            name: r.customerName || r.name || "Customer",
+            rating: Number(r.rating) || 5,
+            date: r.createdAt
+              ? new Date(r.createdAt).toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
+              : "Recently",
+            title: r.title || (Number(r.rating) >= 4 ? "Loved this fragrance!" : "Good fragrance"),
+            comment: r.comment || "",
+            isVerified: Boolean(r.verifiedPurchase ?? true),
+            helpfulCount: Number(r.helpfulCount) || 0,
+          }));
+          setReviews(mapped);
+        }
+      } catch {
+        // Keep empty list if unable to fetch
+      }
+    }
+
+    loadApprovedReviews();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [productId]);
 
   const handleHelpfulClick = (id: string) => {
@@ -123,43 +143,21 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
 
     setIsSubmitting(true);
 
-    const newReview: CustomerReviewItem = {
-      id: `rev-${Date.now()}`,
-      name: formName.trim(),
-      email: formEmail.trim(),
-      rating: formRating,
-      date: "Just now",
-      title: formTitle.trim() || (formRating >= 4 ? "Loved this fragrance!" : "Good fragrance"),
-      comment: formComment.trim(),
-      isVerified: true,
-      helpfulCount: 0,
-    };
-
-    // Try sending to backend API
     try {
       await reviewService.createReview({
         productId,
         customerName: formName.trim(),
         customerEmail: formEmail.trim(),
         rating: formRating,
-        title: formTitle.trim(),
+        title: formTitle.trim() || undefined,
         comment: formComment.trim(),
       });
-    } catch {
-      // Backend may be offline or review queued for moderation
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : "Failed to submit review. Please try again.");
+      setIsSubmitting(false);
+      return;
     }
 
-    // Save locally
-    try {
-      const storageKey = `ss_reviews_${productId}`;
-      const saved = localStorage.getItem(storageKey);
-      const existing = saved ? JSON.parse(saved) : [];
-      localStorage.setItem(storageKey, JSON.stringify([newReview, ...existing]));
-    } catch {
-      // Ignore storage error
-    }
-
-    setReviews((prev) => [newReview, ...prev]);
     setIsSubmitting(false);
     setSubmitSuccess(true);
     setFormName("");
@@ -171,7 +169,7 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
     setTimeout(() => {
       setSubmitSuccess(false);
       setShowReviewForm(false);
-    }, 4000);
+    }, 5000);
   };
 
   const filteredReviews = reviews
@@ -355,7 +353,7 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
                     <span className="text-lg">✓</span>
                     <div>
                       <strong className="block font-bold">Thank you for your review!</strong>
-                      <span>Your review has been successfully submitted and added to this page.</span>
+                      <span>Your review has been submitted and will appear once approved by our team.</span>
                     </div>
                   </div>
                 )}
