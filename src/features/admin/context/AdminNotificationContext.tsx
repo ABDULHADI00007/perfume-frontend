@@ -328,23 +328,28 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    // Unlock Web Audio API strictly inside a user gesture to prevent Chrome autoplay warnings
+    // Unlock Web Audio API strictly inside valid Chrome user activation gestures (click, touchend, keydown)
     const unlockAudioAndPermissions = () => {
-      isAudioUnlocked = true;
       const ctx = getSharedAudioContext();
-      if (ctx && ctx.state === "suspended") {
-        ctx
-          .resume()
-          .then(() => {
-            if (pendingChimeOnUnlock) {
-              pendingChimeOnUnlock = false;
-              playChimeOnContext(ctx);
-            }
-          })
-          .catch(() => {});
-      } else if (ctx && pendingChimeOnUnlock) {
-        pendingChimeOnUnlock = false;
-        playChimeOnContext(ctx);
+      if (ctx) {
+        if (ctx.state === "running") {
+          isAudioUnlocked = true;
+          if (pendingChimeOnUnlock) {
+            pendingChimeOnUnlock = false;
+            playChimeOnContext(ctx);
+          }
+        } else if (ctx.state === "suspended") {
+          ctx
+            .resume()
+            .then(() => {
+              isAudioUnlocked = true;
+              if (pendingChimeOnUnlock) {
+                pendingChimeOnUnlock = false;
+                playChimeOnContext(ctx);
+              }
+            })
+            .catch(() => {});
+        }
       }
 
       // Auto-request browser notification permission on user gesture if not yet decided
@@ -357,9 +362,17 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
       }
     };
 
-    window.addEventListener("pointerdown", unlockAudioAndPermissions, { passive: true });
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        fetchOrdersStatus();
+      }
+    };
+
+    window.addEventListener("click", unlockAudioAndPermissions, { passive: true });
     window.addEventListener("keydown", unlockAudioAndPermissions, { passive: true });
-    window.addEventListener("touchstart", unlockAudioAndPermissions, { passive: true });
+    window.addEventListener("touchend", unlockAudioAndPermissions, { passive: true });
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     // Delay initial notification fetch by 2 seconds to prioritize primary dashboard render
     const initialTimer = setTimeout(() => {
@@ -372,9 +385,11 @@ export const AdminNotificationProvider: React.FC<{ children: React.ReactNode }> 
     }, 25000);
 
     return () => {
-      window.removeEventListener("pointerdown", unlockAudioAndPermissions);
+      window.removeEventListener("click", unlockAudioAndPermissions);
       window.removeEventListener("keydown", unlockAudioAndPermissions);
-      window.removeEventListener("touchstart", unlockAudioAndPermissions);
+      window.removeEventListener("touchend", unlockAudioAndPermissions);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       clearTimeout(initialTimer);
       clearInterval(interval);
     };
