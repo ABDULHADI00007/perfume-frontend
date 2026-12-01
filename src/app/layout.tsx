@@ -90,6 +90,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${playfair.variable} ${cormorant.variable} ${plusJakarta.variable} ${outfit.variable} ${cinzel.variable} ${marcellus.variable} ${italiana.variable} ${bricolage.variable} ${greatVibes.variable}`}
     >
