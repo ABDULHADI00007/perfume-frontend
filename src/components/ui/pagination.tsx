@@ -5,6 +5,7 @@ export interface PaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  variant?: "store" | "admin";
   className?: string;
 }
 
@@ -12,6 +13,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   onPageChange,
+  variant = "store",
   className = "",
 }) => {
   if (totalPages <= 1) return null;
@@ -69,9 +71,11 @@ export const Pagination: React.FC<PaginationProps> = ({
               type="button"
               onClick={() => onPageChange(pageNum)}
               aria-current={isActive ? "page" : undefined}
-              className={`h-9 w-9 text-xs font-medium uppercase tracking-wider transition-all border ${
+              className={`h-9 w-9 text-xs font-medium uppercase tracking-wider transition-all border cursor-pointer ${
                 isActive
-                  ? "bg-primary text-primary-foreground border-primary"
+                  ? variant === "admin"
+                    ? "bg-[#0C134F] text-white border-[#0C134F]"
+                    : "bg-primary text-primary-foreground border-primary"
                   : "bg-surface text-foreground border-border hover:border-foreground/60"
               }`}
             >
