@@ -270,14 +270,14 @@ export const InteractiveTravelCard = React.forwardRef<
                   }
                 }}
                 aria-label="Save to wishlist"
-                className="w-6.5 h-6.5 min-[380px]:w-7 min-[380px]:h-7 sm:w-8.5 sm:h-8.5 rounded-full bg-black hover:bg-black/90 flex items-center justify-center text-white transition-all cursor-pointer shadow-xs shrink-0"
+                className="w-7 h-7 min-[380px]:w-7.5 min-[380px]:h-7.5 sm:w-8.5 sm:h-8.5 rounded-full bg-black hover:bg-black/90 flex items-center justify-center text-white transition-all cursor-pointer shadow-xs shrink-0"
               >
                 <Heart
                   className={cn(
-                    "w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 sm:w-4.5 sm:h-4.5 transition-all duration-200",
+                    "w-3 h-3 min-[380px]:w-3.5 min-[380px]:h-3.5 sm:w-4 sm:h-4 transition-all duration-200",
                     isFav
                       ? "fill-[#590B16] text-[#590B16] stroke-[#590B16] stroke-1"
-                      : "fill-none stroke-white text-white stroke-[2.2] hover:scale-105"
+                      : "fill-none stroke-white text-white stroke-[2] hover:scale-105"
                   )}
                 />
               </motion.button>
