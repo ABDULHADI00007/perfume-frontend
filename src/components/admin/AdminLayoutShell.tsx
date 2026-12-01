@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAdminAuth } from "@/features/admin/context/AdminAuthContext";
 import { useAdminNotification } from "@/features/admin/context/AdminNotificationContext";
@@ -17,8 +17,13 @@ export const AdminLayoutShell: React.FC<{ children: React.ReactNode }> = ({ chil
   const { isAuthenticated, isLoading } = useAdminAuth();
   const { newOrderAlert, dismissAlert } = useAdminNotification();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
 
-  if (isLoading) {
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  if (!hasMounted || isLoading) {
     return <AdminAppShellSkeleton />;
   }
 
