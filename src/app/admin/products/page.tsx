@@ -352,6 +352,7 @@ export default function AdminProductsPage() {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={(p) => setPage(p)}
+            variant="admin"
           />
         </div>
       )}

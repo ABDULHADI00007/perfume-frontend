@@ -205,6 +205,7 @@ export default function AdminNewsletterPage() {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={(p) => setPage(p)}
+            variant="admin"
           />
         </div>
       )}

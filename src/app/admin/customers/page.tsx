@@ -180,6 +180,7 @@ export default function AdminCustomersPage() {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={(p) => setPage(p)}
+            variant="admin"
           />
         </div>
       )}
