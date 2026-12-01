@@ -29,6 +29,7 @@ export default function AdminOrdersPage() {
   const [orderStatus, setOrderStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [totalPages, setTotalPages] = useState(initialCached?.meta?.totalPages || 1);
   const [totalCount, setTotalCount] = useState(initialCached?.meta?.total || initialCached?.orders.length || 0);
 
@@ -38,7 +39,7 @@ export default function AdminOrdersPage() {
       setError(null);
       const res = await adminService.getOrders({
         page,
-        limit: 10,
+        limit,
         search: search.trim() || undefined,
         orderStatus: orderStatus || undefined,
         paymentStatus: paymentStatus || undefined,
@@ -55,14 +56,14 @@ export default function AdminOrdersPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, search, orderStatus, paymentStatus]);
+  }, [page, limit, search, orderStatus, paymentStatus]);
 
   useEffect(() => {
     if (hasPermission("orders.read")) {
-      const hasCache = Boolean(adminService.getCachedOrders({ page, limit: 10, search: search.trim() || undefined, orderStatus: orderStatus || undefined, paymentStatus: paymentStatus || undefined }));
+      const hasCache = Boolean(adminService.getCachedOrders({ page, limit, search: search.trim() || undefined, orderStatus: orderStatus || undefined, paymentStatus: paymentStatus || undefined }));
       fetchOrders(hasCache);
     }
-  }, [fetchOrders, hasPermission, page, search, orderStatus, paymentStatus]);
+  }, [fetchOrders, hasPermission, page, limit, search, orderStatus, paymentStatus]);
 
   if (!hasPermission("orders.read")) {
     return <AdminAccessDenied requiredPermission="orders.read" />;
@@ -266,14 +267,45 @@ export default function AdminOrdersPage() {
         emptyMessage="No customer orders match the applied filters."
       />
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex justify-center pt-4">
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={(p) => setPage(p)}
-          />
+      {/* Pagination & Page Limit Bar */}
+      {totalCount > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+          <div className="flex items-center gap-3 text-xs text-slate-600 font-sans">
+            <span>
+              Showing{" "}
+              <strong className="text-[#0C134F]">
+                {(page - 1) * limit + 1}–{Math.min(page * limit, totalCount)}
+              </strong>{" "}
+              of <strong className="text-[#0C134F]">{totalCount}</strong> orders
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Per page:</span>
+              <div className="w-24">
+                <Select
+                  value={String(limit)}
+                  onChange={(e) => {
+                    setLimit(Number(e.target.value));
+                    setPage(1);
+                  }}
+                  options={[
+                    { label: "5", value: "5" },
+                    { label: "10", value: "10" },
+                    { label: "20", value: "20" },
+                    { label: "50", value: "50" },
+                    { label: "100", value: "100" },
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={(p) => setPage(p)}
+            />
+          )}
         </div>
       )}
     </div>
