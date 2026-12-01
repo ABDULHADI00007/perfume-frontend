@@ -414,7 +414,7 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
                         required
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
-                        placeholder="e.g. Hamza Khan"
+                        placeholder="Enter your full name"
                         className="w-full px-4 py-2.5 text-xs sm:text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-[#590B16] focus:ring-1 focus:ring-[#590B16]"
                       />
                     </div>
@@ -427,7 +427,7 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
                         required
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
-                        placeholder="e.g. hamza@example.com"
+                        placeholder="your@email.com"
                         className="w-full px-4 py-2.5 text-xs sm:text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-[#590B16] focus:ring-1 focus:ring-[#590B16]"
                       />
                       <span className="text-[10px] text-stone-400 mt-1 block">
@@ -445,7 +445,7 @@ export const FragranceComposition: React.FC<FragranceCompositionProps> = ({
                       type="text"
                       value={formTitle}
                       onChange={(e) => setFormTitle(e.target.value)}
-                      placeholder="e.g. Masterpiece fragrance with unmatched sillage"
+                      placeholder="Give your review a title"
                       className="w-full px-4 py-2.5 text-xs sm:text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-[#590B16] focus:ring-1 focus:ring-[#590B16]"
                     />
                   </div>
