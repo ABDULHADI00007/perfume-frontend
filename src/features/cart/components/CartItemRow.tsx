@@ -89,10 +89,17 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
             <div className="flex items-center border border-[#E2DED6] rounded-lg bg-white shadow-2xs overflow-hidden">
               <button
                 type="button"
-                onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                disabled={item.quantity <= 1}
-                aria-label={`Decrease quantity of ${item.title}`}
-                className="p-1.5 text-black hover:bg-[#FAF8F5] disabled:opacity-30 transition-colors cursor-pointer"
+                onClick={() =>
+                  item.quantity <= 1
+                    ? onRemove(item.id)
+                    : onUpdateQuantity(item.id, item.quantity - 1)
+                }
+                aria-label={
+                  item.quantity <= 1
+                    ? `Remove ${item.title}`
+                    : `Decrease quantity of ${item.title}`
+                }
+                className="p-1.5 text-black hover:bg-[#FAF8F5] transition-colors cursor-pointer"
               >
                 <Icons.Minus className="w-3 h-3" />
               </button>
@@ -183,10 +190,17 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
           <div className="flex items-center border border-[#E2DED6] rounded-xl bg-white shadow-2xs overflow-hidden">
             <button
               type="button"
-              onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-              disabled={item.quantity <= 1}
-              aria-label={`Decrease quantity of ${item.title}`}
-              className="p-2 text-black hover:bg-[#FAF8F5] disabled:opacity-30 transition-colors cursor-pointer"
+              onClick={() =>
+                item.quantity <= 1
+                  ? onRemove(item.id)
+                  : onUpdateQuantity(item.id, item.quantity - 1)
+              }
+              aria-label={
+                item.quantity <= 1
+                  ? `Remove ${item.title}`
+                  : `Decrease quantity of ${item.title}`
+              }
+              className="p-2 text-black hover:bg-[#FAF8F5] transition-colors cursor-pointer"
             >
               <Icons.Minus className="w-3 h-3" />
             </button>

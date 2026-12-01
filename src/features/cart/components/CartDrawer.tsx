@@ -242,10 +242,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="button"
                         whileTap={{ scale: 0.85 }}
                         transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        disabled={item.quantity <= 1}
-                        aria-label="Decrease quantity"
-                        className="p-1.5 text-black hover:bg-[#590B16]/10 hover:text-[#590B16] disabled:opacity-25 transition-colors cursor-pointer"
+                        onClick={() =>
+                          item.quantity <= 1
+                            ? removeItem(item.id)
+                            : updateQuantity(item.id, item.quantity - 1)
+                        }
+                        aria-label={item.quantity <= 1 ? `Remove ${item.title}` : "Decrease quantity"}
+                        className="p-1.5 text-black hover:bg-[#590B16]/10 hover:text-[#590B16] transition-colors cursor-pointer"
                       >
                         <Icons.Minus className="w-3 h-3" />
                       </motion.button>
