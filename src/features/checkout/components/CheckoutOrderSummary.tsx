@@ -111,7 +111,7 @@ export function CheckoutOrderSummary({
           </div>
 
           <div className="flex items-center justify-between text-black/80">
-            <span>White-Glove Shipping</span>
+            <span>COD (Cash on Delivery)</span>
             <span className="text-black font-bold">
               {isFreeShipping ? (
                 <span className="text-emerald-700 font-semibold">Free Delivery</span>

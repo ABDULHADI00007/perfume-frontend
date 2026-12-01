@@ -95,7 +95,7 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
           </div>
 
           <div className="flex items-center justify-between text-black/80">
-            <span>White-Glove Courier</span>
+            <span>COD (Cash on Delivery)</span>
             <span className="text-emerald-700 font-semibold text-sm">Complimentary</span>
           </div>
         </div>
