@@ -114,10 +114,10 @@ const statusStyles: Record<
     dot: "bg-rose-500",
   },
   returned: {
-    bg: "bg-violet-500/10",
-    text: "text-violet-700",
-    border: "border-violet-500/25",
-    dot: "bg-violet-600",
+    bg: "bg-red-500/15",
+    text: "text-red-700",
+    border: "border-red-500/30",
+    dot: "bg-red-600",
   },
   out_of_stock: {
     bg: "bg-rose-500/10",
