@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
     // Write verified binary buffer to disk
     fs.writeFileSync(targetPath, buffer);
 
-    const publicUrl = `/images/perfumes/${safeFilename}`;
+    const publicUrl = `/api/uploads/${safeFilename}`;
 
     return NextResponse.json({
       success: true,
