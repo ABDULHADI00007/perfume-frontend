@@ -181,11 +181,11 @@ export const overlayVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.25 },
+    transition: { duration: 0.15 },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.2 },
+    transition: { duration: 0.12 },
   },
 };
 
@@ -194,10 +194,8 @@ export const drawerVariants: Variants = {
   visible: {
     x: 0,
     transition: {
-      type: "spring",
-      damping: 32,
-      stiffness: 280,
-      mass: 0.85,
+      duration: 0.22,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
   exit: {

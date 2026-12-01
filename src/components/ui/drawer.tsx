@@ -66,7 +66,7 @@ export const Drawer: React.FC<DrawerProps> = ({
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={descriptionId}
-          className="fixed inset-0 z-drawer overflow-hidden"
+          className="fixed inset-0 z-[9995] overflow-hidden"
         >
           {/* Overlay */}
           <motion.div
@@ -75,7 +75,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             animate="visible"
             exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-black/50"
           />
 
           <div
@@ -98,9 +98,9 @@ export const Drawer: React.FC<DrawerProps> = ({
               {/* Header */}
               <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border-subtle">
                 <motion.div
-                  initial={{ opacity: 0, x: 10 }}
+                  initial={{ opacity: 0, x: 6 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35, delay: 0.08 }}
+                  transition={{ duration: 0.15 }}
                 >
                   {title && (
                     typeof title === "string" ? (

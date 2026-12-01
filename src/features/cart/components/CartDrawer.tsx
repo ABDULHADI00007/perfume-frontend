@@ -41,9 +41,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const footerContent = (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.22, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col space-y-4"
     >
       {/* Subtotal Row */}
@@ -160,8 +160,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             visible: {
               opacity: 1,
               transition: {
-                staggerChildren: 0.08,
-                delayChildren: 0.1,
+                staggerChildren: 0.03,
               },
             },
           }}
@@ -171,17 +170,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {cart.items.map((item) => (
               <motion.div
                 key={item.id}
-                layout
                 variants={{
-                  hidden: { opacity: 0, x: 25, y: 8 },
+                  hidden: { opacity: 0, x: 12 },
                   visible: {
                     opacity: 1,
                     x: 0,
-                    y: 0,
                     transition: {
-                      type: "spring",
-                      damping: 24,
-                      stiffness: 220,
+                      duration: 0.16,
+                      ease: [0.22, 1, 0.36, 1],
                     },
                   },
                   exit: {
