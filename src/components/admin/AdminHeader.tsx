@@ -123,7 +123,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
           <DropdownMenuContent
             align="end"
-            className="w-[360px] sm:w-[410px] p-0 rounded-2xl shadow-2xl border border-slate-200/90 font-sans z-50 bg-white overflow-hidden"
+            className="w-[calc(100vw-1.5rem)] sm:w-[400px] p-0 rounded-2xl shadow-[0_20px_50px_rgba(12,19,79,0.16)] border border-slate-200/90 font-sans z-50 bg-white overflow-hidden"
           >
             <div className="p-3.5 px-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 rounded-t-2xl">
               <div className="flex items-center gap-2">
@@ -227,14 +227,14 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                     <DropdownMenuItem
                       key={ord._id}
                       asChild
-                      className={`p-3 px-4 cursor-pointer transition-colors ${
+                      className={`!flex !flex-col !items-stretch gap-1.5 p-3.5 px-4 cursor-pointer transition-colors rounded-none ${
                         isUnread
                           ? "bg-slate-50/90 hover:bg-slate-100/90 border-l-[3.5px] border-[#0C134F]"
                           : "bg-white hover:bg-slate-50/80 border-l-[3.5px] border-transparent"
                       }`}
                       onClick={() => ord._id && markAsRead(ord._id)}
                     >
-                      <Link href={`/admin/orders/${ord._id}`} className="block w-full">
+                      <Link href={`/admin/orders/${ord._id}`} className="w-full">
                         {/* Line 1: Order # + Status Pill on Left, Price on Right */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
