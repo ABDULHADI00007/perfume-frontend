@@ -6,7 +6,7 @@ import { Product } from "../types";
 import { normalizeProduct } from "../utils";
 
 const getServerFetchOptions = (): { next?: { revalidate: number }; timeout?: number } =>
-  typeof window === "undefined" ? { next: { revalidate: 60 }, timeout: 2500 } : {};
+  typeof window === "undefined" ? { next: { revalidate: 60 }, timeout: 8000 } : {};
 
 export const productService = {
   async getProducts(params?: Record<string, string | number>): Promise<ApiResponse<Product[]>> {
