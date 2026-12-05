@@ -13,8 +13,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Call backend login endpoint
-    const backendRes = await fetch(`${env.apiUrl}/auth/login`, {
+    // Call backend login endpoint (prefer server-side API_URL if configured)
+    const backendApiUrl = process.env.API_URL || env.apiUrl;
+    const backendRes = await fetch(`${backendApiUrl}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email.trim(), password: password.trim() }),

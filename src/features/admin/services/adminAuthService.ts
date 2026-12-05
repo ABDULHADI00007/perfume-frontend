@@ -14,38 +14,49 @@ export interface LoginResponseData {
 
 export const adminAuthService = {
   async login(credentials: LoginCredentials): Promise<AdminUser> {
-    // 1. Call Next.js server-side proxy which sets local first-party cookies and extracts token
-    let response: Response;
+    // 1. Try Next.js server-side proxy first (sets HttpOnly first-party cookies)
     try {
-      response = await fetch("/api/admin-auth/login", {
+      const response = await fetch("/api/admin-auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
       });
-    } catch {
-      // Fallback to direct backend call if Next.js API route is unreachable
-      const direct = await apiClient<ApiResponse<LoginResponseData>>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify(credentials),
-      });
-      if (direct.data?.token) {
-        authClient.setToken(direct.data.token);
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data.success) {
+        const token = data.data?.token;
+        if (token) {
+          authClient.setToken(token);
+        }
+        return data.data?.user || (data.data as unknown as AdminUser);
       }
-      return direct.data?.user || (direct.data as unknown as AdminUser);
+
+      // Surface real client/auth errors (400/401/403/429) without fallback
+      if (response.status < 500) {
+        throw new Error(data.message || "Invalid email or password");
+      }
+    } catch (err) {
+      // Only fall back when proxy failed with a network error or 5xx gateway error
+      if (err instanceof Error && !err.message.toLowerCase().includes("fetch")) {
+        throw err;
+      }
     }
 
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Invalid email or password");
+    // 2. Fallback to direct backend login when Next.js server proxy cannot reach backend (500/network)
+    const direct = await apiClient<ApiResponse<LoginResponseData>>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(credentials),
+    });
+    const directToken = direct.data?.token;
+    if (directToken) {
+      authClient.setToken(directToken);
+      if (typeof document !== "undefined") {
+        const secure = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `admin_token=${directToken}; path=/; max-age=604800; SameSite=Lax${secure}`;
+      }
     }
-
-    const token = data.data?.token;
-    if (token) {
-      authClient.setToken(token);
-    }
-
-    return data.data?.user || (data.data as unknown as AdminUser);
+    return direct.data?.user || (direct.data as unknown as AdminUser);
   },
 
   async getMe(): Promise<AdminUser> {
