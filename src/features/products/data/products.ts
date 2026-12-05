@@ -442,7 +442,7 @@ export const legacyProducts: Product[] = [
     variants: [
       { id: "var-15-50", size: "50ml", price: 2400, compareAtPrice: 3200, stock: 22, sku: "SS-IB-50" },
     ],
-    images: ["/images/perfumes/Infinite Boss in Golden Stone Light.webp", "/images/perfumes/infinite-boss-still-life.png"],
+    images: ["/images/perfumes/Infinite Boss in Golden Stone Light.webp"],
     featured: true,
     isBestSeller: true,
     isPlatinum: true,
