@@ -5,11 +5,13 @@ import { useAdminAuth } from "@/features/admin/context/AdminAuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/ui/icons";
+import { Eye, EyeOff } from "lucide-react";
 
 export const AdminLoginForm: React.FC = () => {
   const { login, isLoading, error } = useAdminAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,18 +78,29 @@ export const AdminLoginForm: React.FC = () => {
             className="rounded-xl"
           />
 
-          <Input
-            id="admin-password"
-            label="Secure Password"
-            type="password"
-            placeholder="••••••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            disabled={isLoading}
-            className="rounded-xl"
-          />
+          <div className="relative">
+            <Input
+              id="admin-password"
+              label="Secure Password"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              disabled={isLoading}
+              className="rounded-xl pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isLoading}
+              className="absolute right-3 bottom-[11px] text-slate-400 hover:text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
 
           <Button
             type="submit"
