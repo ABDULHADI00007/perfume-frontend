@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Product, ProductVariant } from "../types";
 import { InteractiveTravelCard } from "@/components/ui/InteractiveTravelCard";
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
+import { useCart } from "@/features/cart/hooks/useCart";
 
 export interface ProductCardProps {
   product: Product;
@@ -26,6 +27,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const [added, setAdded] = useState(false);
   const { hasItem, toggleItem } = useWishlist();
+  const { addItem } = useCart();
 
   const isWishlisted =
     propIsWishlisted !== undefined ? propIsWishlisted : hasItem(product.id) || hasItem(product.slug);
@@ -57,11 +59,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : (rawImage as { url?: string } | undefined)?.url || "/images/perfumes/vivid-desire-still-life.webp";
 
   const handleAddToCart = () => {
-    if (onQuickAdd && selectedVariant) {
-      onQuickAdd(product, selectedVariant);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 2000);
+    const variant = selectedVariant || {
+      id: "v-default",
+      size: "50ml",
+      price: currentPrice,
+      stock: 10,
+      sku: product.slug || product.id,
+    };
+
+    if (onQuickAdd) {
+      onQuickAdd(product, variant);
+    } else {
+      addItem({
+        id: `${product.id}-${variant.id}`,
+        productId: product.id,
+        variantId: variant.id,
+        title: product.title,
+        size: variant.size,
+        price: variant.price,
+        quantity: 1,
+        image: primaryImage,
+        sku: variant.sku,
+      });
     }
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
   };
 
   const badgeText = product.isBestSeller
