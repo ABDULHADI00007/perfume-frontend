@@ -172,12 +172,52 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 5. Server-Controlled Filename & Path Traversal Prevention
-    const uploadDir = path.join(process.cwd(), "public", "images", "perfumes");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    // 5. Try Cloudinary when real credentials are configured in environment
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    const hasCloudinary =
+      cloudName &&
+      apiKey &&
+      apiSecret &&
+      !cloudName.startsWith("dummy_") &&
+      !apiKey.startsWith("dummy_") &&
+      !apiSecret.startsWith("dummy_");
+
+    if (hasCloudinary) {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const folder = "soulmate-scents/perfumes";
+      const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+      const signature = crypto.createHash("sha1").update(signaturePayload).digest("hex");
+
+      const cloudForm = new FormData();
+      cloudForm.append("file", `data:${detected.mime};base64,${buffer.toString("base64")}`);
+      cloudForm.append("api_key", apiKey);
+      cloudForm.append("timestamp", String(timestamp));
+      cloudForm.append("folder", folder);
+      cloudForm.append("signature", signature);
+
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: "POST",
+        body: cloudForm,
+      });
+      const cloudData = await cloudRes.json();
+
+      if (!cloudRes.ok || !cloudData?.secure_url) {
+        throw new Error(cloudData?.error?.message || "Cloudinary image upload failed");
+      }
+
+      return NextResponse.json({
+        success: true,
+        url: cloudData.secure_url,
+        filename: cloudData.public_id,
+        mimeType: detected.mime,
+        size: buffer.length,
+      });
     }
 
+    // 6. Server-Controlled Filename & Path Traversal Prevention (local / writable VPS)
+    const uploadDir = path.join(process.cwd(), "public", "images", "perfumes");
     const randomSuffix = crypto.randomBytes(8).toString("hex");
     const safeFilename = `${Date.now()}_${randomSuffix}${detected.ext}`;
     const targetPath = path.resolve(uploadDir, safeFilename);
@@ -190,18 +230,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Write verified binary buffer to disk
-    fs.writeFileSync(targetPath, buffer);
+    try {
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      fs.writeFileSync(targetPath, buffer);
 
-    const publicUrl = `/api/uploads/${safeFilename}`;
-
-    return NextResponse.json({
-      success: true,
-      url: publicUrl,
-      filename: safeFilename,
-      mimeType: detected.mime,
-      size: buffer.length,
-    });
+      return NextResponse.json({
+        success: true,
+        url: `/api/uploads/${safeFilename}`,
+        filename: safeFilename,
+        mimeType: detected.mime,
+        size: buffer.length,
+      });
+    } catch (fsErr: unknown) {
+      const code = (fsErr as NodeJS.ErrnoException)?.code;
+      // On serverless platforms like Vercel (/var/task is read-only EROFS), fall back to Data URL
+      if (code === "EROFS" || code === "EACCES" || code === "EPERM" || process.env.VERCEL) {
+        const dataUrl = `data:${detected.mime};base64,${buffer.toString("base64")}`;
+        return NextResponse.json({
+          success: true,
+          url: dataUrl,
+          filename: safeFilename,
+          mimeType: detected.mime,
+          size: buffer.length,
+        });
+      }
+      throw fsErr;
+    }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal image upload error";
     return NextResponse.json({ success: false, message }, { status: 500 });

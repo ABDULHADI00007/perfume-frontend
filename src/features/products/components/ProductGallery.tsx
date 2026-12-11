@@ -101,6 +101,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 src={img}
                 alt={`${title} thumbnail ${idx + 1}`}
                 fill
+                unoptimized={img.startsWith("data:")}
                 sizes="(max-width: 640px) 56px, 80px"
                 className="object-cover object-center"
               />
@@ -179,6 +180,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             alt={title}
             fill
             priority
+            unoptimized={currentImage.startsWith("data:")}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 70vw, 50vw"
             className="object-cover object-center sm:object-[center_20%] w-full h-full transition-transform duration-700 ease-out"
           />
@@ -279,6 +281,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                         alt={title}
                         fill
                         priority
+                        unoptimized={currentImage.startsWith("data:")}
                         sizes="(max-width: 1024px) 90vw, 1100px"
                         className="object-contain pointer-events-none select-none"
                       />

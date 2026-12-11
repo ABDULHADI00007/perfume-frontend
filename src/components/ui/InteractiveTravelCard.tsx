@@ -221,7 +221,7 @@ export const InteractiveTravelCard = React.forwardRef<
               height={440}
               sizes="(max-width: 640px) 50vw, 340px"
               priority={priority}
-              unoptimized={imgSrc.toLowerCase().endsWith(".webp")}
+              unoptimized={imgSrc.toLowerCase().endsWith(".webp") || imgSrc.startsWith("data:")}
               onError={handleImgError}
               className={cn(
                 "w-full h-[112%] sm:h-[114%] object-cover object-top -translate-y-4 min-[380px]:-translate-y-5 sm:-translate-y-7",
